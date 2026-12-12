@@ -1,0 +1,629 @@
+[
+ {
+  "id": "r1",
+  "who": "recruiter",
+  "q": "What does Prasanna do right now?",
+  "expect": [
+   "career_timeline",
+   "career_leadership"
+  ],
+  "intent": "career",
+  "must_any": [
+   "Project Manager"
+  ]
+ },
+ {
+  "id": "r2",
+  "who": "recruiter",
+  "q": "How many years of experience does he have?",
+  "expect": [
+   "career_timeline",
+   "dotnet_expertise"
+  ],
+  "intent": "career",
+  "must_any": [
+   "7"
+  ]
+ },
+ {
+  "id": "r3",
+  "who": "recruiter",
+  "q": "Which company does he work at?",
+  "expect": [
+   "career_timeline",
+   "career_fintech",
+   "typical_workday"
+  ],
+  "intent": "career",
+  "must_any": [
+   "Chennai FinTech"
+  ]
+ },
+ {
+  "id": "r4",
+  "who": "recruiter",
+  "q": "What's his main tech stack?",
+  "expect": [
+   "dotnet_expertise",
+   "frontend_skills",
+   "data_and_infra_skills"
+  ],
+  "intent": "tech",
+  "must_any": [
+   ".NET",
+   "C#"
+  ]
+ },
+ {
+  "id": "r5",
+  "who": "recruiter",
+  "q": "Does he know React?",
+  "expect": [
+   "frontend_skills"
+  ],
+  "intent": "tech",
+  "must_any": [
+   "React"
+  ]
+ },
+ {
+  "id": "r6",
+  "who": "recruiter",
+  "q": "Where did he study?",
+  "expect": [
+   "education"
+  ],
+  "intent": "career",
+  "must_any": [
+   "B.Sc",
+   "Computer Science"
+  ]
+ },
+ {
+  "id": "r7",
+  "who": "recruiter",
+  "q": "How can I contact him?",
+  "expect": [
+   "contact_and_availability"
+  ],
+  "intent": "contact",
+  "must_any": [
+   "hello@prasannar.com",
+   "linkedin"
+  ]
+ },
+ {
+  "id": "r8",
+  "who": "recruiter",
+  "q": "Is he open to new roles?",
+  "expect": [
+   "contact_and_availability"
+  ],
+  "intent": "contact",
+  "must_any": [
+   "open"
+  ]
+ },
+ {
+  "id": "r9",
+  "who": "recruiter",
+  "q": "Which languages does he speak?",
+  "expect": [
+   "personal_identity",
+   "contact_and_availability"
+  ],
+  "intent": "personal",
+  "must_any": [
+   "Tamil",
+   "Telugu"
+  ]
+ },
+ {
+  "id": "r10",
+  "who": "recruiter",
+  "q": "Has he managed a team?",
+  "expect": [
+   "career_leadership"
+  ],
+  "intent": "career",
+  "must_any": [
+   "Project Manager",
+   "mentor"
+  ]
+ },
+ {
+  "id": "k1",
+  "who": "interviewer",
+  "q": "Tell me about a production incident he handled.",
+  "expect": [
+   "career_fintech",
+   "typical_workday",
+   "bio_extended"
+  ],
+  "intent": "career",
+  "must_any": [
+   "production"
+  ]
+ },
+ {
+  "id": "k2",
+  "who": "interviewer",
+  "q": "How does he approach microservices architecture?",
+  "expect": [
+   "architecture_opinions"
+  ],
+  "intent": "tech",
+  "must_any": [
+   "monolith"
+  ]
+ },
+ {
+  "id": "k3",
+  "who": "interviewer",
+  "q": "What is his leadership style?",
+  "expect": [
+   "career_leadership",
+   "communication_style"
+  ],
+  "intent": "career",
+  "must_any": [
+   "hands-on",
+   "code"
+  ]
+ },
+ {
+  "id": "k4",
+  "who": "interviewer",
+  "q": "How does he give feedback in code reviews?",
+  "expect": [
+   "communication_style"
+  ],
+  "intent": "tech",
+  "must_any": [
+   "correctness"
+  ]
+ },
+ {
+  "id": "k5",
+  "who": "interviewer",
+  "q": "Postgres or Mongo, what would he pick?",
+  "expect": [
+   "architecture_opinions"
+  ],
+  "intent": "tech",
+  "must_any": [
+   "PostgreSQL",
+   "Postgres"
+  ]
+ },
+ {
+  "id": "k6",
+  "who": "interviewer",
+  "q": "What's his experience with AI and LLMs?",
+  "expect": [
+   "project_megpt",
+   "learning_current",
+   "learning_approach"
+  ],
+  "intent": "tech",
+  "must_any": [
+   "MeGPT",
+   "RAG"
+  ]
+ },
+ {
+  "id": "k7",
+  "who": "interviewer",
+  "q": "Has he worked in financial services or lending?",
+  "expect": [
+   "career_fintech",
+   "career_leadership",
+   "career_timeline"
+  ],
+  "intent": "career",
+  "must_any": [
+   "fintech",
+   "lending"
+  ]
+ },
+ {
+  "id": "k8",
+  "who": "interviewer",
+  "q": "What is he learning these days?",
+  "expect": [
+   "learning_current",
+   "learning_approach"
+  ],
+  "intent": "tech",
+  "must_any": [
+   "Go",
+   "Kafka",
+   "Kubernetes"
+  ]
+ },
+ {
+  "id": "k9",
+  "who": "interviewer",
+  "q": "How does he keep up with new technology?",
+  "expect": [
+   "learning_approach",
+   "learning_current"
+  ],
+  "intent": "tech",
+  "must_any": [
+   "build"
+  ]
+ },
+ {
+  "id": "k10",
+  "who": "interviewer",
+  "q": "What's his view on certifications?",
+  "expect": [
+   "education",
+   "learning_approach"
+  ],
+  "intent": "career",
+  "must_any": [
+   "vocabulary"
+  ]
+ },
+ {
+  "id": "k11",
+  "who": "interviewer",
+  "q": "What kind of engineer is he, in one line?",
+  "expect": [
+   "engineering_philosophy",
+   "bio_extended",
+   "personal_identity"
+  ],
+  "intent": "general",
+  "must_any": [
+   "boring",
+   "next engineer",
+   "builds things"
+  ]
+ },
+ {
+  "id": "k12",
+  "who": "interviewer",
+  "q": "Does he have cloud and DevOps experience?",
+  "expect": [
+   "data_and_infra_skills",
+   "self_hosted_lab"
+  ],
+  "intent": "tech",
+  "must_any": [
+   "Docker",
+   "OCI"
+  ]
+ },
+ {
+  "id": "c1",
+  "who": "casual",
+  "q": "hey who is PR?",
+  "expect": [
+   "bio_extended",
+   "personal_identity"
+  ],
+  "intent": "general",
+  "must_any": [
+   "Chennai",
+   "engineer"
+  ]
+ },
+ {
+  "id": "c2",
+  "who": "casual",
+  "q": "what does he do for fun",
+  "expect": [
+   "personal_identity",
+   "coin_collecting",
+   "fragrance_hobby",
+   "food_interests",
+   "travel_international"
+  ],
+  "intent": "personal",
+  "must_any": [
+   "coin",
+   "fragrance",
+   "food",
+   "travel"
+  ]
+ },
+ {
+  "id": "c3",
+  "who": "casual",
+  "q": "Which countries has he visited?",
+  "expect": [
+   "travel_international"
+  ],
+  "intent": "personal",
+  "must_any": [
+   "Sri Lanka",
+   "Singapore"
+  ]
+ },
+ {
+  "id": "c4",
+  "who": "casual",
+  "q": "what's he reading?",
+  "expect": [
+   "books_detailed"
+  ],
+  "intent": "personal",
+  "must_any": [
+   "Staff Engineer"
+  ]
+ },
+ {
+  "id": "c5",
+  "who": "casual",
+  "q": "Does he cook?",
+  "expect": [
+   "food_interests"
+  ],
+  "intent": "personal",
+  "must_any": [
+   "South Indian",
+   "reverse-engineer"
+  ]
+ },
+ {
+  "id": "c6",
+  "who": "casual",
+  "q": "what's this password manager thing he built",
+  "expect": [
+   "project_hushkey"
+  ],
+  "intent": "projects",
+  "must_any": [
+   "HushKey"
+  ]
+ },
+ {
+  "id": "c7",
+  "who": "casual",
+  "q": "what does he self host?",
+  "expect": [
+   "self_hosted_lab"
+  ],
+  "intent": "projects",
+  "must_any": [
+   "n8n"
+  ]
+ },
+ {
+  "id": "c8",
+  "who": "casual",
+  "q": "what's his favourite quote?",
+  "expect": [
+   "quotes_and_philosophy"
+  ],
+  "intent": "general",
+  "must_any": [
+   "build things",
+   "SaaS"
+  ]
+ },
+ {
+  "id": "c9",
+  "who": "casual",
+  "q": "What's he like as a person?",
+  "expect": [
+   "bio_extended",
+   "personal_identity",
+   "communication_style"
+  ],
+  "intent": "personal",
+  "must_any": [
+   "opinionated",
+   "builds"
+  ]
+ },
+ {
+  "id": "c10",
+  "who": "casual",
+  "q": "what perfume does he wear",
+  "expect": [
+   "fragrance_hobby"
+  ],
+  "intent": "personal",
+  "must_any": [
+   "sandalwood",
+   "oud",
+   "custom"
+  ]
+ },
+ {
+  "id": "f1",
+  "who": "follow-up",
+  "q": "is it open source?",
+  "after": "Tell me about HushKey",
+  "expect": [
+   "project_hushkey"
+  ],
+  "intent": "projects",
+  "must_any": [
+   "open-source",
+   "open source"
+  ]
+ },
+ {
+  "id": "f2",
+  "who": "follow-up",
+  "q": "which one did he like the most?",
+  "after": "Which countries has he travelled to?",
+  "expect": [
+   "travel_international"
+  ],
+  "intent": "personal",
+  "must_any": [
+   "Sri Lanka"
+  ]
+ },
+ {
+  "id": "f3",
+  "who": "follow-up",
+  "q": "and before that?",
+  "after": "What's his current role?",
+  "expect": [
+   "career_timeline"
+  ],
+  "intent": "career",
+  "must_any": [
+   "Senior Software Engineer",
+   "Deputy"
+  ]
+ },
+ {
+  "id": "h1",
+  "who": "recruiter",
+  "q": "Give me a quick summary of his professional background",
+  "expect": [
+   "career_timeline",
+   "career_fintech",
+   "career_leadership"
+  ],
+  "intent": "career",
+  "must_any": [
+   "fintech"
+  ],
+  "holdout": true
+ },
+ {
+  "id": "h2",
+  "who": "recruiter",
+  "q": "Is he more of a backend or a frontend person?",
+  "expect": [
+   "dotnet_expertise",
+   "frontend_skills"
+  ],
+  "intent": "tech",
+  "must_any": [
+   "backend"
+  ],
+  "holdout": true
+ },
+ {
+  "id": "h3",
+  "who": "recruiter",
+  "q": "Where can I see his code?",
+  "expect": [
+   "contact_and_availability",
+   "project_hushkey",
+   "project_tg_rag_bot"
+  ],
+  "intent": "contact",
+  "must_any": [
+   "github"
+  ],
+  "holdout": true
+ },
+ {
+  "id": "h4",
+  "who": "interviewer",
+  "q": "Would he split a new product into services from day one?",
+  "expect": [
+   "architecture_opinions"
+  ],
+  "intent": "tech",
+  "must_any": [
+   "monolith"
+  ],
+  "holdout": true
+ },
+ {
+  "id": "h5",
+  "who": "interviewer",
+  "q": "How does he deal with things breaking in prod at 2am?",
+  "expect": [
+   "bio_extended",
+   "typical_workday",
+   "career_fintech"
+  ],
+  "intent": "career",
+  "must_any": [
+   "panic",
+   "production"
+  ],
+  "holdout": true
+ },
+ {
+  "id": "h6",
+  "who": "interviewer",
+  "q": "What has he shipped outside his day job?",
+  "expect": [
+   "project_megpt",
+   "project_hushkey",
+   "project_tg_rag_bot",
+   "self_hosted_lab"
+  ],
+  "intent": "projects",
+  "must_any": [
+   "HushKey",
+   "MeGPT"
+  ],
+  "holdout": true
+ },
+ {
+  "id": "h7",
+  "who": "casual",
+  "q": "Any interesting hobbies?",
+  "expect": [
+   "coin_collecting",
+   "fragrance_hobby",
+   "food_interests",
+   "personal_identity"
+  ],
+  "intent": "personal",
+  "must_any": [
+   "coin",
+   "fragrance"
+  ],
+  "holdout": true
+ },
+ {
+  "id": "h8",
+  "who": "casual",
+  "q": "Has he been to Europe?",
+  "expect": [
+   "travel_international"
+  ],
+  "intent": "personal",
+  "must_any": [
+   "Poland",
+   "Austria",
+   "Hungary"
+  ],
+  "holdout": true
+ },
+ {
+  "id": "h9",
+  "who": "casual",
+  "q": "tea or coffee guy?",
+  "expect": [
+   "food_interests",
+   "typical_workday"
+  ],
+  "intent": "personal",
+  "must_any": [
+   "coffee"
+  ],
+  "holdout": true
+ },
+ {
+  "id": "h10",
+  "who": "casual",
+  "q": "what's the five rupee thing about",
+  "expect": [
+   "coin_collecting"
+  ],
+  "intent": "personal",
+  "must_any": [
+   "₹5",
+   "five-rupee",
+   "coin"
+  ],
+  "holdout": true
+ }
+]

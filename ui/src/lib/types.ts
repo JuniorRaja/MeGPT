@@ -11,6 +11,8 @@ export interface Message {
   tokens_out?: number;
   timestamp: Date;
   isStreaming?: boolean;
+  /** Follow-up questions offered as chips under the latest answer. */
+  suggestions?: string[];
 }
 
 export interface SessionRecord {

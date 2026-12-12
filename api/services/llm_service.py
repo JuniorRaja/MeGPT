@@ -146,7 +146,7 @@ class LLMService:
         payload = {
             "model": model,
             "messages": messages,
-            "temperature": 0.85,
+            "temperature": 0.6,
             "max_tokens": 600,
         }
         resp, prov = await self._post(payload, timeout=60.0)
@@ -181,7 +181,7 @@ class LLMService:
         payload = {
             "model": model,
             "messages": messages,
-            "temperature": 0.85,
+            "temperature": 0.6,
             "max_tokens": 600,
             "stream": True,
             "stream_options": {"include_usage": True},
@@ -252,10 +252,25 @@ _JUDGE_PROMPT = (
     "personal = hobbies, travel, food, books, lifestyle. "
     "contact = links, email, social media, availability. "
     "general = greetings, unclear, or meta questions. "
-    "REWRITTEN_QUERY: expand vague queries into a clear, specific one-sentence question about PR "
-    "(e.g. 'what does he do?' → 'What is Prasanna R\\'s current job role and career background?'). "
-    "If the query is already specific, keep it as-is. Max one sentence."
+    "REWRITTEN_QUERY: a standalone one-sentence search query about PR. Use the recent conversation, when given, "
+    "to resolve words like 'it', 'that', 'the second one', 'and before that?' "
+    "(e.g. after talk of HushKey, 'is it open source?' → 'Is Prasanna R\\'s HushKey password manager open source?'). "
+    "Expand vague queries (e.g. 'what does he do?' → 'What is Prasanna R\\'s current job role and career background?'). "
+    "If the query is already specific, keep it as-is. Max one sentence. "
+    "Judge the verdict on the LATEST user message only; the conversation is context."
 )
+
+
+def _history_block(history: list[dict] | None, turns: int = 4, chars: int = 300) -> str:
+    """Last few turns, trimmed, for the judge to resolve follow-up questions."""
+    if not history:
+        return ""
+    lines = []
+    for m in history[-turns:]:
+        role = "Visitor" if m.get("role") == "user" else "MeGPT"
+        text = " ".join(str(m.get("content", "")).split())[:chars]
+        lines.append(f"{role}: {text}")
+    return "Recent conversation:\n" + "\n".join(lines) + "\n\nLatest message:\n"
 
 _JUDGE_MODEL = settings.judge_model
 
@@ -269,18 +284,20 @@ _JUDGE_FALLBACK = {
 llm_service = LLMService()
 
 
-async def judge_message(message: str, trace_id: str | None = None) -> tuple[str, str, str, str, float, int, int]:
+async def judge_message(
+    message: str, trace_id: str | None = None, history: list[dict] | None = None
+) -> tuple[str, str, str, str, float, int, int]:
     start = datetime.now(timezone.utc)
     judge_input = [
         {"role": "system", "content": _JUDGE_PROMPT},
-        {"role": "user", "content": message[:500]},
+        {"role": "user", "content": _history_block(history) + message[:500]},
     ]
     try:
         payload = {
             "model": _JUDGE_MODEL,
             "messages": judge_input,
             "temperature": 0.0,
-            "max_tokens": 200,
+            "max_tokens": 300,
         }
         resp, prov = await llm_service._post(payload, timeout=10.0)
         data = resp.json()
@@ -314,3 +331,43 @@ async def judge_message(message: str, trace_id: str | None = None) -> tuple[str,
                 start=start, end=datetime.now(timezone.utc), error=str(exc),
             )
         return "pass", "", "general", message[:200], 0.0, 0, 0
+
+
+_FOLLOWUP_PROMPT = (
+    "You suggest what a visitor might ask next in a chat about Prasanna R (PR), a lead backend engineer. "
+    "Given the visitor's last question and the answer, return JSON only: {\"suggestions\": [\"...\", \"...\", \"...\"]}. "
+    "Three short questions (max 8 words each), written as the visitor would type them, each opening a different "
+    "thread: go deeper on what was just said, a related side of his work, and something personal or fun. "
+    "Only ask about things the answer or common sense suggests he has. No numbering, no quotes inside."
+)
+
+
+async def suggest_followups(question: str, answer: str, trace_id: str | None = None) -> list[str]:
+    """Three follow-up chips for the UI. Never raises; returns [] on any problem."""
+    start = datetime.now(timezone.utc)
+    msgs = [
+        {"role": "system", "content": _FOLLOWUP_PROMPT},
+        {"role": "user", "content": f"Visitor: {question[:400]}\nMeGPT: {answer[:1200]}"},
+    ]
+    try:
+        payload = {"model": _JUDGE_MODEL, "messages": msgs, "temperature": 0.7, "max_tokens": 200}
+        resp, prov = await llm_service._post(payload, timeout=8.0)
+        data = resp.json()
+        raw = (data["choices"][0]["message"]["content"] or "").strip()
+        usage = _extract_usage(data) or {}
+        if trace_id:
+            tracing_service.generation(
+                trace_id, name="followups", model=_JUDGE_MODEL, input=msgs, output=raw,
+                start=start, end=datetime.now(timezone.utc),
+                tokens_in=usage.get("prompt_tokens", 0), tokens_out=usage.get("completion_tokens", 0),
+                cost_usd=_compute_cost(_JUDGE_MODEL, usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)),
+                provider=prov.name,
+            )
+        if raw.startswith("```"):
+            raw = raw.strip("`").removeprefix("json").strip()
+        items = json.loads(raw).get("suggestions", [])
+        out = [" ".join(str(s).split())[:80] for s in items if isinstance(s, str) and s.strip()]
+        return out[:3]
+    except Exception as exc:
+        logger.info("suggest_followups skipped (%s)", exc)
+        return []

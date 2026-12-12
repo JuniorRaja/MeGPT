@@ -40,3 +40,4 @@ desktop.ini
 qdrant_storage/
 langfuse_db_data/
 pocketbase_data/
+eval_results.json

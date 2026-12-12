@@ -36,6 +36,15 @@ class Settings(BaseSettings):
     fish_audio_api_key: str = ""
     fish_audio_voice_id: str = ""
 
+    # Needed in the X-Admin-Key header to call POST /ingest. Empty = ingest off.
+    admin_api_key: str = ""
+
+    # Retrieval. A meaning-search score at or above this counts as a confident
+    # match. nomic-embed cosine scores for a real match are usually 0.6+; tune
+    # with scripts/eval.py.
+    retrieval_min_score: float = 0.55
+    retrieval_top_k: int = 5
+
     qdrant_collection: str = "megpt_knowledge"
     embed_dim: int = 768
 

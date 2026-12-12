@@ -1,41 +1,32 @@
-import re
+import secrets
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+
+from config import settings
 
 from limiter import limiter
 from models.ingest import IngestRequest, IngestResponse
-from services.embed_service import embed_service
+from services.knowledge_service import build_chunks, refresh_keyword_index, store_chunks
 from services.qdrant_service import qdrant_service
+
+
+
+def require_admin_key(x_admin_key: str = Header(default="")) -> None:
+    """The API is public (the browser calls it), so writing to the knowledge
+    base needs ADMIN_API_KEY. With no key configured, ingest is switched off."""
+    if not settings.admin_api_key:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ingest is disabled: set ADMIN_API_KEY on the API.")
+    if not secrets.compare_digest(x_admin_key, settings.admin_api_key):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Missing or wrong X-Admin-Key header.")
+
 
 router = APIRouter()
 
-CHUNK_TOKENS = 500
-OVERLAP_TOKENS = 50
 
-
-def _split_into_chunks(text: str, chunk_size: int = CHUNK_TOKENS, overlap: int = OVERLAP_TOKENS) -> list[str]:
-    """Split text into overlapping word-token chunks."""
-    words = re.split(r"\s+", text.strip())
-    if not words:
-        return []
-
-    chunks: list[str] = []
-    start = 0
-    while start < len(words):
-        end = min(start + chunk_size, len(words))
-        chunk = " ".join(words[start:end])
-        if chunk:
-            chunks.append(chunk)
-        if end == len(words):
-            break
-        start += chunk_size - overlap
-    return chunks
-
-
-@router.post("", response_model=IngestResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=IngestResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_admin_key)])
 @limiter.limit("120/minute")
 async def ingest(request: Request, req: IngestRequest) -> IngestResponse:
-    chunks = _split_into_chunks(req.text)
+    chunks = build_chunks(req.text, req.source, req.category, req.title, req.questions)
     if not chunks:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -43,31 +34,17 @@ async def ingest(request: Request, req: IngestRequest) -> IngestResponse:
         )
 
     try:
-        vectors = await embed_service.embed_batch(chunks)
+        count = await store_chunks(chunks, replace_source=req.source if req.replace else None)
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Embedding failed: {exc}",
+            detail=f"Storing chunks failed: {exc}",
         )
 
-    metadatas = [
-        {"source": req.source, "category": req.category, "chunk_index": i}
-        for i in range(len(chunks))
-    ]
+    # New text should be findable by keyword straight away, not after a restart.
+    await refresh_keyword_index()
 
-    try:
-        count = await qdrant_service.upsert(vectors=vectors, texts=chunks, metadatas=metadatas)
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Qdrant upsert failed: {exc}",
-        )
-
-    return IngestResponse(
-        chunks_created=count,
-        source=req.source,
-        category=req.category,
-    )
+    return IngestResponse(chunks_created=count, source=req.source, category=req.category)
 
 
 @router.get("/count")

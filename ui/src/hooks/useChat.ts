@@ -118,6 +118,11 @@ export function useChat() {
           abortRef.current.signal,
           voiceMode,
           chatMode,
+          (suggestions) => {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === streamingId ? { ...m, suggestions } : m))
+            );
+          },
         );
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
@@ -235,6 +240,11 @@ export function useChat() {
         abortRef.current.signal,
         undefined,
         chatMode,
+        (suggestions) => {
+          setMessages((prev) =>
+            prev.map((m) => (m.id === streamingId ? { ...m, suggestions } : m))
+          );
+        },
       ).catch((err) => {
         if ((err as Error).name !== "AbortError") {
           setError(err instanceof Error ? err.message : "Something went wrong");
