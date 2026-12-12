@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Roboto Serif comes from a <link> in layout.tsx, so set the variable here. */
+:root {
+  --loaded-roboto-serif: "Roboto Serif";
+}
+
 /* ── Claude Light (default) ─────────────────────────────────────────────── */
 :root,
 [data-theme="claude"][data-mode="light"] {
