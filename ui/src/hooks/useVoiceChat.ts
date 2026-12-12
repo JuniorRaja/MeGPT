@@ -23,6 +23,12 @@ const SILENCE_DURATION_MS = 1500;
 const TTS_GAIN = 1.8;          // volume multiplier applied to all TTS playback
 const TTS_PLAYBACK_RATE = 1.3; // speed multiplier (1.0 = normal, 1.3 = 30% faster)
 
+const SPEAK_PREFIX = "speak:";
+
+function browserSpeechAvailable(): boolean {
+  return typeof window !== "undefined" && "speechSynthesis" in window;
+}
+
 export function useVoiceChat(
   send: (text: string, voiceMode?: boolean) => void,
   streamingText: string,
@@ -39,7 +45,10 @@ export function useVoiceChat(
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
-  // Ordered slot array: null = TTS pending, "" = consumed/failed, "blob:..." = ready to play
+  // Browser speech fallback (used when server TTS fails or is not configured)
+  const currentUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  // Ordered slot array: null = TTS pending, "" = consumed/failed, "blob:..." = ready to play,
+  // "speak:<text>" = play with the browser's own voice (server TTS unavailable)
   const audioQueueRef = useRef<(string | null)[]>([]);
   // Index of the next slot to play (never decrements; array is never shifted)
   const playHeadRef = useRef(0);
@@ -57,6 +66,13 @@ export function useVoiceChat(
   // Only update when non-empty — flush effect reads this ref AFTER streamingText
   // has already become "" (findLast no longer finds an isStreaming message)
   if (streamingText) streamingTextRef.current = streamingText;
+
+  function cancelBrowserSpeech() {
+    if (currentUtteranceRef.current) {
+      currentUtteranceRef.current = null;
+      if (browserSpeechAvailable()) window.speechSynthesis.cancel();
+    }
+  }
 
   async function getAudioCtx(): Promise<AudioContext> {
     if (!audioCtxRef.current || audioCtxRef.current.state === "closed") {
@@ -107,6 +123,24 @@ export function useVoiceChat(
     queue[playHeadRef.current] = ""; // mark consumed before advancing
     playHeadRef.current++;
 
+    if (url.startsWith(SPEAK_PREFIX)) {
+      const utterance = new SpeechSynthesisUtterance(url.slice(SPEAK_PREFIX.length));
+      currentUtteranceRef.current = utterance;
+      setAnalyserNode(null);
+      setOrbState("speaking");
+      setStatusLabel("Speaking…");
+      isPlayingRef.current = true;
+      const done = () => {
+        if (currentUtteranceRef.current !== utterance) return; // cancelled
+        currentUtteranceRef.current = null;
+        void playNext();
+      };
+      utterance.onend = done;
+      utterance.onerror = done;
+      window.speechSynthesis.speak(utterance);
+      return;
+    }
+
     const audio = new Audio(url);
     audio.crossOrigin = "anonymous";
     audio.playbackRate = TTS_PLAYBACK_RATE;
@@ -156,7 +190,9 @@ export function useVoiceChat(
         audioQueueRef.current[slot] = url;
         if (!isPlayingRef.current) void playNext();
       } catch {
-        audioQueueRef.current[slot] = ""; // skip sentence on TTS failure
+        // Server TTS failed: fall back to the browser's own voice, else skip
+        audioQueueRef.current[slot] =
+          isVoiceActiveRef.current && browserSpeechAvailable() ? SPEAK_PREFIX + text : "";
         if (!isPlayingRef.current) void playNext();
       }
     },
@@ -225,6 +261,12 @@ export function useVoiceChat(
 
   const startListening = useCallback(async () => {
     // Interrupt speaking if active
+    cancelBrowserSpeech();
+    if (isPlayingRef.current && !currentAudioRef.current) {
+      audioQueueRef.current = [];
+      playHeadRef.current = 0;
+      isPlayingRef.current = false;
+    }
     if (isPlayingRef.current && currentAudioRef.current) {
       currentAudioRef.current.pause();
       currentAudioRef.current.src = "";
@@ -355,6 +397,7 @@ export function useVoiceChat(
   const closeVoice = useCallback(() => {
     setIsVoiceActive(false);
     stopAndSubmitRecording();
+    cancelBrowserSpeech();
     if (currentAudioRef.current) {
       currentAudioRef.current.pause();
       currentAudioRef.current.src = "";

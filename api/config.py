@@ -5,22 +5,34 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
 
     qdrant_url: str = "http://localhost:6333"
-    litellm_url: str = "http://localhost:4000"
     pocketbase_url: str = "http://localhost:8090"
 
-    litellm_master_key: str = "sk-megpt-master-key"
+    # ── LLM (OpenAI-compatible, called directly — no proxy) ──────────────────
+    # Primary provider: "groq" or "openrouter". The other one is used as a
+    # fallback on rate limits / outages when its key is set.
+    llm_provider: str = "groq"
+    groq_api_key: str = ""
+    openrouter_api_key: str = ""
     default_model: str = "openai/gpt-oss-120b"
+    judge_model: str = "openai/gpt-oss-20b"
     embed_model: str = "nomic-ai/nomic-embed-text-v1.5-Q"
 
+    # ── Langfuse Cloud tracing (optional; off when keys are empty) ───────────
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
+    langfuse_host: str = "https://cloud.langfuse.com"
 
+    # ── PocketBase ───────────────────────────────────────────────────────────
+    # Preferred: superuser email/password. The API logs in at startup and
+    # again whenever the token expires.
+    pb_superuser_email: str = ""
+    pb_superuser_password: str = ""
+    # Legacy: a hand-pasted token. Used only when email/password are not set.
     pocketbase_token: str = ""
 
-    groq_api_key: str = ""
-    kokoro_url: str = "http://localhost:8880"
-    tts_voice: str = "af_heart"
-    tts_provider: str = "fish"  # fish | kokoro
+    # ── Voice ────────────────────────────────────────────────────────────────
+    # STT uses Groq Whisper (groq_api_key). TTS uses Fish Audio; when it is
+    # not configured or fails, the UI falls back to the browser's own voice.
     fish_audio_api_key: str = ""
     fish_audio_voice_id: str = ""
 

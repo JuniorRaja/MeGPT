@@ -1,3 +1,6 @@
+# Production: 3 containers. LLM (Groq / OpenRouter), speech (Groq Whisper,
+# Fish Audio) and tracing (Langfuse Cloud) are cloud APIs called by the api.
+# PocketBase is the one already running on the VM: set POCKETBASE_URL in .env.
 services:
   qdrant:
     image: qdrant/qdrant:v1.19.1
@@ -8,31 +11,20 @@ services:
       - qdrant_data:/qdrant/storage
     restart: unless-stopped
 
-  litellm:
-    image: ghcr.io/berriai/litellm:main-latest
-    container_name: megpt_litellm
-    ports:
-      - "127.0.0.1:4000:4000"
-    volumes:
-      - ./litellm_config.yaml:/app/config.yaml
-    command: ["--config", "/app/config.yaml", "--port", "4000"]
-    restart: unless-stopped
-    env_file: .env
-
   api:
     image: ghcr.io/juniorraja/megpt-api:latest
     container_name: megpt_api
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
-      qdrant:
-        condition: service_started
-      litellm:
-        condition: service_started
+      - qdrant
     env_file: .env
     environment:
       - QDRANT_URL=http://qdrant:6333
-      - LITELLM_URL=http://litellm:4000
+    extra_hosts:
+      # lets POCKETBASE_URL=http://host.docker.internal:8090 reach a
+      # PocketBase on the VM itself (it must listen beyond 127.0.0.1)
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
 
   ui:

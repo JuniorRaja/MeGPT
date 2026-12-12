@@ -83,105 +83,38 @@ async def _fish_audio_stream(text: str) -> AsyncIterator[bytes]:
                 yield chunk
 
 
-async def _synthesize_kokoro(client: httpx.AsyncClient, text: str) -> bytes:
-    resp = await client.post(
-        f"{settings.kokoro_url}/v1/audio/speech",
-        json={
-            "model": "kokoro",
-            "input": text,
-            "voice": settings.tts_voice,
-            "response_format": "wav",
-            "speed": 1.0,
-        },
-        timeout=60.0,
-    )
-    resp.raise_for_status()
-    return resp.content
-
-
 @router.post("/synthesize")
 @limiter.limit("60/minute")
 async def synthesize(request: Request, req: SynthesizeRequest) -> StreamingResponse:
-    use_fish = (
-        settings.tts_provider == "fish"
-        and bool(settings.fish_audio_api_key)
-        and bool(settings.fish_audio_voice_id)
-    )
-
-    if use_fish:
-        gen = _fish_audio_stream(req.text)
-        try:
-            first_chunk = await gen.__anext__()
-        except StopAsyncIteration:
-            first_chunk = b""
-        except Exception as exc:
-            log.warning("Fish Audio failed (%s), falling back to Kokoro", exc)
-            await gen.aclose()
-            async with httpx.AsyncClient() as client:
-                try:
-                    audio_bytes = await _synthesize_kokoro(client, req.text)
-                except httpx.HTTPStatusError as e:
-                    raise HTTPException(
-                        status_code=status.HTTP_502_BAD_GATEWAY,
-                        detail=f"TTS error {e.response.status_code}",
-                    )
-                except httpx.RequestError as e:
-                    raise HTTPException(
-                        status_code=status.HTTP_502_BAD_GATEWAY,
-                        detail=f"TTS request failed: {e}",
-                    )
-            log.info("TTS synthesized %d bytes via kokoro-fallback", len(audio_bytes))
-            return StreamingResponse(
-                content=iter([audio_bytes]),
-                media_type="audio/wav",
-                headers={
-                    "Content-Length": str(len(audio_bytes)),
-                    "Cache-Control": "no-cache",
-                    "X-TTS-Provider": "kokoro-fallback",
-                },
-            )
-
-        async def _piped() -> AsyncIterator[bytes]:
-            if first_chunk:
-                yield first_chunk
-            async for chunk in gen:
-                yield chunk
-
-        log.info("TTS streaming via fish (balanced latency)")
-        return StreamingResponse(
-            content=_piped(),
-            media_type="audio/wav",
-            headers={
-                "Cache-Control": "no-cache",
-                "X-TTS-Provider": "fish",
-            },
-        )
-
-    if not settings.kokoro_url:
+    """Stream TTS from Fish Audio. On 503/502 the UI falls back to the browser's own voice."""
+    if not (settings.fish_audio_api_key and settings.fish_audio_voice_id):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="TTS not configured: neither Fish Audio nor Kokoro is configured",
+            detail="TTS not configured: FISH_AUDIO_API_KEY / FISH_AUDIO_VOICE_ID missing",
         )
-    async with httpx.AsyncClient() as client:
-        try:
-            audio_bytes = await _synthesize_kokoro(client, req.text)
-        except httpx.HTTPStatusError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
-                detail=f"TTS error {exc.response.status_code}",
-            )
-        except httpx.RequestError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
-                detail=f"TTS request failed: {exc}",
-            )
-    log.info("TTS synthesized %d bytes via kokoro", len(audio_bytes))
+
+    gen = _fish_audio_stream(req.text)
+    try:
+        first_chunk = await gen.__anext__()
+    except StopAsyncIteration:
+        first_chunk = b""
+    except Exception as exc:
+        log.warning("Fish Audio failed: %s", exc)
+        await gen.aclose()
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="TTS provider failed")
+
+    async def _piped() -> AsyncIterator[bytes]:
+        if first_chunk:
+            yield first_chunk
+        async for chunk in gen:
+            yield chunk
+
+    log.info("TTS streaming via fish (balanced latency)")
     return StreamingResponse(
-        content=iter([audio_bytes]),
+        content=_piped(),
         media_type="audio/wav",
         headers={
-            "Content-Length": str(len(audio_bytes)),
             "Cache-Control": "no-cache",
-            "X-TTS-Provider": "kokoro",
+            "X-TTS-Provider": "fish",
         },
     )

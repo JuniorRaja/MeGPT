@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -10,13 +11,17 @@ from limiter import limiter
 from routers import audio, chat, feedback, health, ingest, sessions
 from services.pocketbase_service import pocketbase_service
 from services.qdrant_service import qdrant_service
+from services.tracing_service import tracing_service
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await qdrant_service.ensure_collection()
-    await pocketbase_service.ensure_schema_fields()
+    # PocketBase may still be booting; create/patch collections in the background.
+    schema_task = asyncio.create_task(pocketbase_service.ensure_schema_with_retry())
     yield
+    schema_task.cancel()
+    await tracing_service.flush()
 
 
 app = FastAPI(

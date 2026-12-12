@@ -1,3 +1,5 @@
+# Local dev: run the infra here, then the api (uvicorn) and ui (npm run dev)
+# on the host. LLM, speech and tracing are cloud APIs — no containers needed.
 services:
   qdrant:
     image: qdrant/qdrant:v1.19.1
@@ -13,19 +15,8 @@ services:
       timeout: 5s
       retries: 5
 
-  litellm:
-    image: ghcr.io/berriai/litellm:main-latest
-    container_name: megpt_litellm
-    ports:
-      - "4000:4000"
-    volumes:
-      - ./litellm_config.yaml:/app/config.yaml
-    command: ["--config", "/app/config.yaml", "--port", "4000"]
-    restart: unless-stopped
-    env_file: .env
-
   pocketbase:
-    image: ghcr.io/muchobien/pocketbase:latest
+    image: ghcr.io/muchobien/pocketbase:0.40.6
     container_name: megpt_pocketbase
     ports:
       - "8090:8090"
@@ -36,15 +27,6 @@ services:
     command: >
       pocketbase superuser upsert "$PB_SUPERUSER_EMAIL" "$PB_SUPERUSER_PASSWORD" --dir /pb_data &&
       exec pocketbase serve --http=0.0.0.0:8090 --dir /pb_data
-    restart: unless-stopped
-
-  kokoro:
-    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.2.2
-    container_name: megpt_kokoro
-    ports:
-      - "8880:8880"
-    volumes:
-      - ./voices/v1_0:/app/api/src/voices/v1_0
     restart: unless-stopped
 
 volumes:
