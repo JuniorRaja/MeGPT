@@ -1,5 +1,6 @@
-# Production: 4 containers. LLM (Groq / OpenRouter), speech (Groq Whisper,
+# Production: 3 containers. LLM (Groq / OpenRouter), speech (Groq Whisper,
 # Fish Audio) and tracing (Langfuse Cloud) are cloud APIs called by the api.
+# PocketBase is the one already running on the VM: set POCKETBASE_URL in .env.
 services:
   qdrant:
     image: qdrant/qdrant:v1.19.1
@@ -10,40 +11,20 @@ services:
       - qdrant_data:/qdrant/storage
     restart: unless-stopped
 
-  pocketbase:
-    image: ghcr.io/muchobien/pocketbase:0.40.6
-    container_name: megpt_pocketbase
-    ports:
-      # Admin UI at http://127.0.0.1:8090/_/ (reach it over an SSH tunnel)
-      - "127.0.0.1:8090:8090"
-    volumes:
-      - pocketbase_data:/pb_data
-    env_file: .env
-    entrypoint: ["/bin/sh", "-c"]
-    command: >
-      pocketbase superuser upsert "$PB_SUPERUSER_EMAIL" "$PB_SUPERUSER_PASSWORD" --dir /pb_data &&
-      exec pocketbase serve --http=0.0.0.0:8090 --dir /pb_data
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8090/api/health >/dev/null || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-    restart: unless-stopped
-
   api:
     image: ghcr.io/juniorraja/megpt-api:latest
     container_name: megpt_api
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
-      qdrant:
-        condition: service_started
-      pocketbase:
-        condition: service_healthy
+      - qdrant
     env_file: .env
     environment:
       - QDRANT_URL=http://qdrant:6333
-      - POCKETBASE_URL=http://pocketbase:8090
+    extra_hosts:
+      # lets POCKETBASE_URL=http://host.docker.internal:8090 reach a
+      # PocketBase on the VM itself (it must listen beyond 127.0.0.1)
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
 
   ui:
@@ -57,4 +38,3 @@ services:
 
 volumes:
   qdrant_data:
-  pocketbase_data:

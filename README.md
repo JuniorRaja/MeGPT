@@ -96,7 +96,7 @@ curl -X POST http://localhost:8000/ingest \
 | `LANGFUSE_PUBLIC_KEY`    | Langfuse Cloud public key (empty = tracing off) |
 | `LANGFUSE_SECRET_KEY`    | Langfuse Cloud secret key                |
 | `LANGFUSE_HOST`          | Langfuse host (default: cloud.langfuse.com) |
-| `POCKETBASE_URL`         | PocketBase server URL                    |
+| `POCKETBASE_URL`         | PocketBase URL (0.23+; in prod, the VM's existing PocketBase) |
 | `PB_SUPERUSER_EMAIL`     | PocketBase superuser email (api logs in with it) |
 | `PB_SUPERUSER_PASSWORD`  | PocketBase superuser password            |
 | `QDRANT_URL`             | Qdrant server URL                        |

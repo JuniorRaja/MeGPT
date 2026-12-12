@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from datetime import datetime, timezone
 
 import httpx
 
@@ -13,6 +14,9 @@ _MESSAGES = "MeGPT_messages"
 # "created" is an autodate field: PocketBase stamps it on insert.
 # (The old schema used type "datetime", which PocketBase rejects, so the
 # collections were never created on a fresh install.)
+# We still send "created" on insert: an autodate field ignores it, and an
+# older collection where "created" is a plain date field gets a value, so
+# sorting by "created" keeps working on an existing PocketBase.
 _COLLECTIONS: dict[str, list[dict]] = {
     _SESSIONS: [
         {"name": "session_id", "type": "text", "required": True},
@@ -32,6 +36,10 @@ _COLLECTIONS: dict[str, list[dict]] = {
         {"name": "created", "type": "autodate", "onCreate": True, "onUpdate": False},
     ],
 }
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%fZ")
 
 
 def _q(value: str) -> str:
@@ -192,6 +200,7 @@ class PocketBaseService:
                     "cost_usd": cost_usd,
                     "tokens_in": tokens_in,
                     "tokens_out": tokens_out,
+                    "created": _now(),
                 },
             )
             resp.raise_for_status()
@@ -212,7 +221,7 @@ class PocketBaseService:
                 create = await self._request(
                     "POST",
                     f"/api/collections/{_SESSIONS}/records",
-                    json={"session_id": session_id, "title": title, "incognito": incognito},
+                    json={"session_id": session_id, "title": title, "incognito": incognito, "created": _now()},
                 )
                 create.raise_for_status()
         except Exception:
