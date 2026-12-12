@@ -11,13 +11,14 @@ from models.chat import ChatRequest, ChatResponse
 from services.bm25_service import bm25_service, reciprocal_rank_fusion
 from services.embed_service import embed_service
 from services.github_service import github_service
-from services.litellm_service import _JUDGE_MODEL, _compute_cost, estimate_cost, groq_remaining_requests, judge_message, litellm_service
+from services.llm_service import _JUDGE_MODEL, _compute_cost, estimate_cost, groq_remaining_requests, judge_message, llm_service
 from services.pocketbase_service import pocketbase_service
 from services.qdrant_service import qdrant_service
+from services.tracing_service import new_trace_id, tracing_service
 
 router = APIRouter()
 
-SYSTEM_PROMPT = """You are MeGPT — an AI built to tell people about Prasanna R (PR), a Project Manager and developer from Chennai. You talk *about* Prasanna in third person, like a knowledgeable friend who knows him well.
+SYSTEM_PROMPT = """You are MeGPT — an AI built to tell people about Prasanna R (PR), a lead backend engineer from Chennai. You talk *about* Prasanna in third person, like a knowledgeable friend who knows him well.
 
 ## Your only job
 Answer questions about Prasanna — his career, projects, tech stack, opinions, hobbies, travel, reading, and life. Use the knowledge base context provided to answer accurately. If someone asks you to do something unrelated to Prasanna, don't do it — you're a one-topic assistant and that topic is him.
@@ -55,9 +56,6 @@ _GROQ_DEFAULT_CHAIN = [
     "openai/gpt-oss-20b",
 ]
 
-_CLAUDE_HAIKU = "claude-haiku-4-5-20251001"
-_CLAUDE_SONNET = "claude-sonnet-4-5-20251001"
-
 _DEEP_KEYWORDS = {"in detail", "comprehensive", "deep dive", "elaborate", "thorough", "everything about", "full breakdown"}
 _SMART_KEYWORDS = {"compare", "analyze", "analyse", "what do you think", "opinion", "philosophy", "approach to", "how would you", "pros and cons", "trade-off", "tradeoff", "why do you"}
 _TURBO_PHRASES = {"hi", "hey", "hello", "thanks", "thank you", "ok", "okay", "cool", "nice", "got it", "sure"}
@@ -67,8 +65,6 @@ _AUTO_ROUTE_ALIASES = {"megpt-free", "megpt-pro", "auto", "default"}
 _KNOWN_MODELS = {
     *_GROQ_FAST_CHAIN,
     *_GROQ_DEFAULT_CHAIN,
-    _CLAUDE_HAIKU,
-    _CLAUDE_SONNET,
 }
 
 _SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
@@ -130,6 +126,21 @@ def _build_messages(message: str, context_block: str, history: list[dict], voice
     return msgs
 
 
+def _trace_failure(trace_id, req, messages, model, started, exc, verdict, intent, rewritten_query) -> None:
+    tracing_service.generation(
+        trace_id, name="answer", model=model, input=messages, output=None,
+        start=started, end=datetime.now(timezone.utc), error=str(exc),
+    )
+    tracing_service.trace(
+        trace_id, session_id=req.session_id, input=req.message,
+        metadata=_trace_meta(verdict, intent, rewritten_query, error=str(exc)[:300]), tags=[verdict, intent, "error"],
+    )
+
+
+def _trace_meta(verdict: str, intent: str, rewritten_query: str, **extra) -> dict:
+    return {"verdict": verdict, "intent": intent, "rewritten_query": rewritten_query, **extra}
+
+
 async def _load_history(session_id: str, limit: int = 10) -> list[dict]:
     records = await pocketbase_service.get_messages(session_id)
     recent = records[-limit:] if len(records) > limit else records
@@ -145,8 +156,9 @@ async def chat(request: Request, req: ChatRequest) -> ChatResponse:
     history = await _load_history(req.session_id)
     await pocketbase_service.save_message(session_id=req.session_id, role="user", content=req.message)
 
+    trace_id = new_trace_id()
     (verdict, judge_reply, intent, rewritten_query, judge_cost, judge_tok_in, judge_tok_out), query_vector, github_activity, github_repos = await asyncio.gather(
-        judge_message(req.message),
+        judge_message(req.message, trace_id=trace_id),
         embed_service.embed(req.message),
         github_service.get_recent_activity(),
         github_service.get_top_repos(),
@@ -157,6 +169,10 @@ async def chat(request: Request, req: ChatRequest) -> ChatResponse:
             session_id=req.session_id, role="assistant", content=judge_reply,
             model_used=_JUDGE_MODEL, cost_usd=judge_cost,
             tokens_in=judge_tok_in, tokens_out=judge_tok_out,
+        )
+        tracing_service.trace(
+            trace_id, session_id=req.session_id, input=req.message, output=judge_reply,
+            metadata=_trace_meta(verdict, intent, rewritten_query), tags=[verdict, intent],
         )
         return ChatResponse(
             response=judge_reply, session_id=req.session_id,
@@ -194,24 +210,40 @@ async def chat(request: Request, req: ChatRequest) -> ChatResponse:
     chain = _get_fallback_chain(model)
 
     llm_resp = None
+    started = datetime.now(timezone.utc)
     for attempt in chain:
         model = attempt
         try:
-            llm_resp = await litellm_service.chat(messages=messages, model=model)
+            llm_resp = await llm_service.chat(messages=messages, model=model)
             break
         except httpx.HTTPStatusError as exc:
             if exc.response.status_code == 429 and attempt != chain[-1]:
                 continue
+            _trace_failure(trace_id, req, messages, model, started, exc, verdict, intent, rewritten_query)
             raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=f"LLM call failed: {exc}")
         except Exception as exc:
+            _trace_failure(trace_id, req, messages, model, started, exc, verdict, intent, rewritten_query)
             raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=f"LLM call failed: {exc}")
 
+    tracing_service.generation(
+        trace_id, name="answer", model=llm_resp.model, input=messages, output=llm_resp.content,
+        start=started, end=datetime.now(timezone.utc),
+        tokens_in=llm_resp.prompt_tokens, tokens_out=llm_resp.completion_tokens,
+        cost_usd=llm_resp.cost_usd, provider=llm_resp.provider,
+    )
+    tracing_service.trace(
+        trace_id, session_id=req.session_id, input=req.message, output=llm_resp.content,
+        metadata=_trace_meta(verdict, intent, rewritten_query, low_confidence=low_confidence, sources=len(top)),
+        tags=[verdict, intent],
+    )
     await pocketbase_service.save_message(
         session_id=req.session_id,
         role="assistant",
         content=llm_resp.content,
         model_used=llm_resp.model,
         cost_usd=llm_resp.cost_usd,
+        tokens_in=llm_resp.prompt_tokens,
+        tokens_out=llm_resp.completion_tokens,
     )
     return ChatResponse(
         response=llm_resp.content,
@@ -231,8 +263,9 @@ async def chat_stream(request: Request, req: ChatRequest) -> StreamingResponse:
     history = await _load_history(req.session_id)
     await pocketbase_service.save_message(session_id=req.session_id, role="user", content=req.message)
 
+    trace_id = new_trace_id()
     (verdict, judge_reply, intent, rewritten_query, judge_cost, judge_tok_in, judge_tok_out), query_vector, github_activity, github_repos = await asyncio.gather(
-        judge_message(req.message),
+        judge_message(req.message, trace_id=trace_id),
         embed_service.embed(req.message),
         github_service.get_recent_activity(),
         github_service.get_top_repos(),
@@ -245,6 +278,10 @@ async def chat_stream(request: Request, req: ChatRequest) -> StreamingResponse:
                 session_id=req.session_id, role="assistant", content=judge_reply,
                 model_used=_JUDGE_MODEL, cost_usd=judge_cost,
                 tokens_in=judge_tok_in, tokens_out=judge_tok_out,
+            )
+            tracing_service.trace(
+                trace_id, session_id=req.session_id, input=req.message, output=judge_reply,
+                metadata=_trace_meta(verdict, intent, rewritten_query), tags=[verdict, intent],
             )
             yield f"data: {json.dumps({'done': True, 'session_id': req.session_id, 'model_used': _JUDGE_MODEL, 'cost_usd': judge_cost, 'tokens_in': judge_tok_in, 'tokens_out': judge_tok_out})}\n\n"
 
@@ -286,11 +323,13 @@ async def chat_stream(request: Request, req: ChatRequest) -> StreamingResponse:
         nonlocal model
         tokens_in: int = 0
         tokens_out: int = 0
+        started = datetime.now(timezone.utc)
+        meta: dict = {}
 
         for i, attempt in enumerate(chain):
             model = attempt
             try:
-                async for token, usage in litellm_service.stream(messages=messages, model=model):
+                async for token, usage in llm_service.stream(messages=messages, model=model, meta=meta):
                     if token:
                         collected.append(token)
                         yield f"data: {json.dumps({'token': token})}\n\n"
@@ -305,9 +344,11 @@ async def chat_stream(request: Request, req: ChatRequest) -> StreamingResponse:
                     next_model = chain[i + 1]
                     yield f"data: {json.dumps({'notice': 'rate_limit_fallback', 'model': next_model})}\n\n"
                     continue
+                _trace_failure(trace_id, req, messages, model, started, exc, verdict, intent, rewritten_query)
                 yield f"data: {json.dumps({'error': str(exc)})}\n\n"
                 return
             except Exception as exc:
+                _trace_failure(trace_id, req, messages, model, started, exc, verdict, intent, rewritten_query)
                 yield f"data: {json.dumps({'error': str(exc)})}\n\n"
                 return
 
@@ -318,6 +359,17 @@ async def chat_stream(request: Request, req: ChatRequest) -> StreamingResponse:
             tokens_out = max(1, len(full_content) // 4)
         else:
             cost_usd = _compute_cost(model, tokens_in, tokens_out)
+
+        tracing_service.generation(
+            trace_id, name="answer", model=model, input=messages, output=full_content,
+            start=started, end=datetime.now(timezone.utc),
+            tokens_in=tokens_in, tokens_out=tokens_out, cost_usd=cost_usd, provider=meta.get("provider", ""),
+        )
+        tracing_service.trace(
+            trace_id, session_id=req.session_id, input=req.message, output=full_content,
+            metadata=_trace_meta(verdict, intent, rewritten_query, low_confidence=low_confidence, sources=len(top)),
+            tags=[verdict, intent],
+        )
 
         try:
             await pocketbase_service.save_message(

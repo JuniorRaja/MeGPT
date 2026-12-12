@@ -1,3 +1,5 @@
+# Production: 4 containers. LLM (Groq / OpenRouter), speech (Groq Whisper,
+# Fish Audio) and tracing (Langfuse Cloud) are cloud APIs called by the api.
 services:
   qdrant:
     image: qdrant/qdrant:v1.19.1
@@ -8,16 +10,25 @@ services:
       - qdrant_data:/qdrant/storage
     restart: unless-stopped
 
-  litellm:
-    image: ghcr.io/berriai/litellm:main-latest
-    container_name: megpt_litellm
+  pocketbase:
+    image: ghcr.io/muchobien/pocketbase:0.40.6
+    container_name: megpt_pocketbase
     ports:
-      - "127.0.0.1:4000:4000"
+      # Admin UI at http://127.0.0.1:8090/_/ (reach it over an SSH tunnel)
+      - "127.0.0.1:8090:8090"
     volumes:
-      - ./litellm_config.yaml:/app/config.yaml
-    command: ["--config", "/app/config.yaml", "--port", "4000"]
-    restart: unless-stopped
+      - pocketbase_data:/pb_data
     env_file: .env
+    entrypoint: ["/bin/sh", "-c"]
+    command: >
+      pocketbase superuser upsert "$PB_SUPERUSER_EMAIL" "$PB_SUPERUSER_PASSWORD" --dir /pb_data &&
+      exec pocketbase serve --http=0.0.0.0:8090 --dir /pb_data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8090/api/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
 
   api:
     image: ghcr.io/juniorraja/megpt-api:latest
@@ -27,12 +38,12 @@ services:
     depends_on:
       qdrant:
         condition: service_started
-      litellm:
-        condition: service_started
+      pocketbase:
+        condition: service_healthy
     env_file: .env
     environment:
       - QDRANT_URL=http://qdrant:6333
-      - LITELLM_URL=http://litellm:4000
+      - POCKETBASE_URL=http://pocketbase:8090
     restart: unless-stopped
 
   ui:
@@ -46,3 +57,4 @@ services:
 
 volumes:
   qdrant_data:
+  pocketbase_data:

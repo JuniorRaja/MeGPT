@@ -1,8 +1,10 @@
 import httpx
 from fastapi import APIRouter
 
-from config import settings
+from services.llm_service import providers
+from services.pocketbase_service import pocketbase_service
 from services.qdrant_service import qdrant_service
+from services.tracing_service import tracing_service
 
 router = APIRouter()
 
@@ -17,22 +19,22 @@ async def health_check() -> dict:
     except Exception as exc:
         checks["qdrant"] = f"error: {exc}"
 
-    try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
-            resp = await client.get(
-                f"{settings.litellm_url}/health",
-                headers={"Authorization": f"Bearer {settings.litellm_master_key}"},
-            )
-            checks["litellm"] = "ok" if resp.status_code == 200 else f"http {resp.status_code}"
-    except Exception as exc:
-        checks["litellm"] = f"error: {exc}"
+    # LLM: list models on the primary provider (free call, proves the key works).
+    provs = providers()
+    if not provs:
+        checks["llm"] = "error: no provider key set"
+    else:
+        prov = provs[0]
+        try:
+            async with httpx.AsyncClient(timeout=5.0) as client:
+                resp = await client.get(f"{prov.base_url}/models", headers=prov.headers)
+            checks["llm"] = f"ok ({prov.name})" if resp.status_code == 200 else f"{prov.name} http {resp.status_code}"
+        except Exception as exc:
+            checks["llm"] = f"error ({prov.name}): {exc}"
 
-    try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
-            resp = await client.get(f"{settings.pocketbase_url}/api/health")
-            checks["pocketbase"] = "ok" if resp.status_code == 200 else f"http {resp.status_code}"
-    except Exception as exc:
-        checks["pocketbase"] = f"error: {exc}"
+    checks["pocketbase"] = await pocketbase_service.status()
 
-    all_ok = all("ok" in v for v in checks.values())
+    all_ok = all(v.startswith("ok") for v in checks.values())
+    # Tracing is optional, so it never makes the service "degraded".
+    checks["langfuse"] = "on" if tracing_service.enabled else "off (no keys)"
     return {"status": "ok" if all_ok else "degraded", "services": checks}
