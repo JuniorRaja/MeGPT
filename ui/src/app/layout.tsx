@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, Roboto_Serif, DM_Sans, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Poppins, DM_Sans, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
@@ -9,12 +9,9 @@ const poppins = Poppins({
   variable: "--loaded-poppins",
   display: "swap",
 });
-const robotoSerif = Roboto_Serif({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  variable: "--loaded-roboto-serif",
-  display: "swap",
-});
+// Roboto Serif is loaded in the browser (see <head> below), not through
+// next/font: next/font fails the build on the file links Google Fonts now
+// returns for this font ("Cannot read properties of null (reading '1')").
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--loaded-dm-sans", display: "swap" });
 const ibmMono = IBM_Plex_Mono({
   subsets: ["latin"],
@@ -59,8 +56,16 @@ export default function RootLayout({
       lang="en"
       data-theme="claude"
       data-mode="light"
-      className={`${poppins.variable} ${robotoSerif.variable} ${dmSans.variable} ${ibmMono.variable} ${ibmSans.variable}`}
+      className={`${poppins.variable} ${dmSans.variable} ${ibmMono.variable} ${ibmSans.variable}`}
     >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Roboto+Serif:wght@300;400;500&display=swap"
+        />
+      </head>
       <body className="h-full">{children}</body>
       <Script
         src="https://analytics.prasannar.com/script.js"
