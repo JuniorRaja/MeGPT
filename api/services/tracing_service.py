@@ -5,7 +5,9 @@ and generations. Spans now go to /api/public/otel/v1/traces, with Langfuse's
 `langfuse.*` span attributes. Scores still use the ingestion API (still allowed).
 
 One trace per chat request: a root span ("chat", holds the trace input/output)
-plus one child generation per LLM call (judge + answer). Fire-and-forget:
+plus one child generation per LLM call (judge + answer). Langfuse reads trace
+name and session from each span, so generations wait until trace() gives them,
+then all spans go out together. Later generations (follow-ups) reuse them. Fire-and-forget:
 tracing never blocks or breaks a chat. Disabled when LANGFUSE_PUBLIC_KEY /
 SECRET_KEY are empty.
 """
@@ -77,8 +79,10 @@ def _metadata_attrs(prefix: str, metadata: dict[str, Any] | None) -> list[dict[s
 class TracingService:
     def __init__(self) -> None:
         self._pending: set[asyncio.Task] = set()
-        # trace_id -> earliest generation start, so the root span covers its children.
-        self._starts: dict[str, datetime] = {}
+        # trace_id -> generation spans waiting for trace() (name + session).
+        self._waiting: dict[str, list[dict[str, Any]]] = {}
+        # trace_id -> trace-level attributes, for generations sent after trace().
+        self._done: dict[str, list[dict[str, Any]]] = {}
 
     @property
     def enabled(self) -> bool:
@@ -119,11 +123,13 @@ class TracingService:
         self._pending.add(task)
         task.add_done_callback(self._pending.discard)
 
-    def _export(self, span: dict[str, Any]) -> None:
+    def _export(self, spans: list[dict[str, Any]]) -> None:
+        if not spans:
+            return
         payload = {
             "resourceSpans": [{
                 "resource": {"attributes": [_attr("service.name", "megpt-api")]},
-                "scopeSpans": [{"scope": {"name": "megpt"}, "spans": [span]}],
+                "scopeSpans": [{"scope": {"name": "megpt"}, "spans": spans}],
             }]
         }
         self._fire(_OTEL_PATH, payload, {"x-langfuse-ingestion-version": "4"})
@@ -140,30 +146,35 @@ class TracingService:
         name: str = "chat",
     ) -> None:
         """Send the root span. Its input/output become the trace's input/output."""
+        if not self.enabled:
+            return
         end = _now()
-        start = self._starts.pop(trace_id, end)
-        attrs = [
-            _attr("langfuse.observation.type", "span"),
-            _attr("langfuse.trace.name", name),
-            _attr("session.id", session_id),
-        ]
+        children = self._waiting.pop(trace_id, [])
+        start_ns = min([int(c["startTimeUnixNano"]) for c in children] + [int(_nanos(end))])
+        trace_attrs = [_attr("langfuse.trace.name", name), _attr("session.id", session_id)]
+        if tags:
+            trace_attrs.append(_str_array("langfuse.trace.tags", [t for t in tags if t]))
+        trace_attrs += _metadata_attrs("langfuse.trace.metadata", metadata)
+        attrs = [_attr("langfuse.observation.type", "span"), *trace_attrs]
         if input is not None:
             attrs.append(_attr("langfuse.observation.input", input))
         if output is not None:
             attrs.append(_attr("langfuse.observation.output", output))
-        if tags:
-            attrs.append(_str_array("langfuse.trace.tags", [t for t in tags if t]))
-        attrs += _metadata_attrs("langfuse.trace.metadata", metadata)
-        if self.enabled:
-            self._export({
-                "traceId": _trace_hex(trace_id),
-                "spanId": _root_span_id(trace_id),
-                "name": name,
-                "kind": _KIND_INTERNAL,
-                "startTimeUnixNano": _nanos(start),
-                "endTimeUnixNano": _nanos(end),
-                "attributes": attrs,
-            })
+        root = {
+            "traceId": _trace_hex(trace_id),
+            "spanId": _root_span_id(trace_id),
+            "name": name,
+            "kind": _KIND_INTERNAL,
+            "startTimeUnixNano": str(start_ns),
+            "endTimeUnixNano": _nanos(end),
+            "attributes": attrs,
+        }
+        for child in children:
+            child["attributes"] += trace_attrs
+        if len(self._done) > 500:
+            self._done.clear()
+        self._done[trace_id] = trace_attrs
+        self._export([root, *children])
 
     def generation(
         self,
@@ -183,11 +194,6 @@ class TracingService:
     ) -> None:
         if not self.enabled:
             return
-        if len(self._starts) > 1000:  # traces that never finished
-            self._starts.clear()
-        first = self._starts.get(trace_id)
-        if first is None or start < first:
-            self._starts[trace_id] = start
         attrs = [
             _attr("langfuse.observation.type", "generation"),
             _attr("langfuse.observation.model.name", model),
@@ -213,7 +219,13 @@ class TracingService:
             attrs.append(_attr("langfuse.observation.level", "ERROR"))
             attrs.append(_attr("langfuse.observation.status_message", error[:500]))
             span["status"] = {"code": _STATUS_ERROR, "message": error[:500]}
-        self._export(span)
+        if trace_id in self._done:  # trace already sent: send now with its attributes
+            span["attributes"] += self._done[trace_id]
+            self._export([span])
+            return
+        if len(self._waiting) > 200:  # traces that never finished: send them as they are
+            self._flush_waiting()
+        self._waiting.setdefault(trace_id, []).append(span)
 
     def score(self, trace_id: str, *, name: str, value: float, comment: str = "") -> None:
         """Attach a numeric score (e.g. an eval result) to a trace."""
@@ -223,7 +235,13 @@ class TracingService:
         event = {"id": str(uuid.uuid4()), "timestamp": _now().isoformat(), "type": "score-create", "body": body}
         self._fire(_SCORE_PATH, {"batch": [event]})
 
+    def _flush_waiting(self) -> None:
+        waiting, self._waiting = self._waiting, {}
+        for spans in waiting.values():
+            self._export(spans)
+
     async def flush(self) -> None:
+        self._flush_waiting()
         if self._pending:
             await asyncio.gather(*list(self._pending), return_exceptions=True)
 
