@@ -10,10 +10,11 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from services.bm25_service import BM25Service, bm25_service, reciprocal_rank_fusion
 from services.llm_service import judge_message
 from services.qdrant_service import qdrant_service
+from services.retrieval_service import is_low_confidence
 
 # ─── Helpers ─────────────────────────────────────────────────────────────────
 
-CONFIDENCE_THRESHOLD = 0.25
+CONFIDENCE_THRESHOLD = 0.25  # the old fused-score cut-off, kept to document the bug
 
 
 def _make_judge_mock(payload: dict):
@@ -47,6 +48,7 @@ def _make_qdrant_hit(text: str, score: float, source: str = "bio", category: str
 
 # ─── BM25 Service ────────────────────────────────────────────────────────────
 
+@pytest.mark.skipif(bm25_service.n == 0, reason="data/persona.json is private and not in git")
 class TestBM25Service:
     def test_corpus_loads(self):
         assert bm25_service.n > 0
@@ -176,32 +178,30 @@ class TestRRFFusion:
 # ─── Confidence Gate ─────────────────────────────────────────────────────────
 
 class TestConfidenceGate:
-    @staticmethod
-    def _gate(fused):
-        return not fused or fused[0][1] < CONFIDENCE_THRESHOLD
+    """Confidence now comes from the raw meaning-search score (0-1), not the
+    fused RRF score, which tops out near 0.033 and flagged every answer."""
 
-    def test_high_confidence(self):
-        fused = [("doc", 0.8, {}), ("doc2", 0.4, {})]
-        assert self._gate(fused) is False
+    def test_strong_semantic_is_confident(self):
+        assert is_low_confidence(0.72, keyword_hit=False, min_score=0.55) is False
 
-    def test_low_confidence(self):
-        fused = [("doc", 0.10, {}), ("doc2", 0.05, {})]
-        assert self._gate(fused) is True
+    def test_weak_semantic_no_keyword_is_low(self):
+        assert is_low_confidence(0.30, keyword_hit=False, min_score=0.55) is True
 
-    def test_empty_fused_is_low_confidence(self):
-        assert self._gate([]) is True
+    def test_keyword_hit_rescues_weak_semantic(self):
+        assert is_low_confidence(0.30, keyword_hit=True, min_score=0.55) is False
 
-    def test_just_below_threshold(self):
-        fused = [("doc", 0.249, {})]
-        assert self._gate(fused) is True
+    def test_exactly_at_threshold_is_confident(self):
+        assert is_low_confidence(0.55, keyword_hit=False, min_score=0.55) is False
 
-    def test_exactly_at_threshold(self):
-        fused = [("doc", 0.25, {})]
-        assert self._gate(fused) is False
+    def test_uses_settings_default(self, monkeypatch):
+        from config import settings
+        monkeypatch.setattr(settings, "retrieval_min_score", 0.9)
+        assert is_low_confidence(0.8, keyword_hit=False) is True
 
-    def test_just_above_threshold(self):
-        fused = [("doc", 0.251, {})]
-        assert self._gate(fused) is False
+    def test_max_rrf_is_below_old_threshold(self):
+        # Documents the old bug: even a doc ranked first in both lists scored ~0.033.
+        fused = reciprocal_rank_fusion([[("a", 1.0, {})], [("a", 1.0, {})]], k=60)
+        assert fused[0][1] < CONFIDENCE_THRESHOLD
 
 
 # ─── Judge + Intent ──────────────────────────────────────────────────────────

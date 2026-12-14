@@ -38,6 +38,7 @@ export async function streamMessage(
   signal?: AbortSignal,
   voiceMode?: boolean,
   chatMode?: string,
+  onSuggestions?: (suggestions: string[]) => void,
 ): Promise<void> {
   const res = await fetch(`${API_URL}/chat/stream`, {
     method: "POST",
@@ -87,6 +88,9 @@ export async function streamMessage(
           (data.tokens_in as number) ?? 0,
           (data.tokens_out as number) ?? 0
         );
+      }
+      if (Array.isArray(data.suggestions) && onSuggestions) {
+        onSuggestions((data.suggestions as unknown[]).filter((x): x is string => typeof x === "string"));
       }
       if (data.error) throw new Error(data.error as string);
     }

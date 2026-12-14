@@ -57,9 +57,9 @@ docker compose up -d qdrant pocketbase
 
 ```bash
 cd api
-python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+uv venv .venv --python 3.11
+source .venv/bin/activate   # Windows: .\.venv\Scripts\activate
+uv pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 
@@ -74,12 +74,45 @@ npm run dev
 
 Visit http://localhost:3000
 
-### 5. Ingest your knowledge
+### 5. Load the knowledge base
+
+The knowledge lives in `api/data/persona.json`. Each entry has a `source` id, a
+`category`, a `title`, a few example `questions` a visitor might ask, and the `text`
+(one topic per entry, under 180 words). See `api/data/persona.example.json` for the format.
+
+**The real file is private and gitignored**, and so is `api/scripts/build_persona.py`,
+which writes it. The running API reads the knowledge from Qdrant, not from the file,
+so production never needs it: build it locally, then reindex against the server's Qdrant.
+`tests/test_retrieval.py` fails if a banned private topic gets into the data.
+
+Load it into Qdrant (safe to re-run: each source replaces its old chunks):
+
+```bash
+python scripts/build_persona.py                              # private: writes data/persona.json
+docker compose exec api python scripts/reindex.py            # persona.json (+ any extra JSON files you pass)
+docker compose exec api python scripts/reindex.py --wipe     # start clean after changing the embedding model
+docker compose restart api                                   # reload keyword search
+```
+
+To add one entry without a redeploy, call `/ingest` with the admin key. Sending the
+same `source` again replaces it.
 
 ```bash
 curl -X POST http://localhost:8000/ingest \
-  -H "Content-Type: application/json" \
-  -d '{"text": "Prasanna R is a full-stack engineer and product builder...", "source": "bio", "category": "about"}'
+  -H "Content-Type: application/json" -H "X-Admin-Key: $ADMIN_API_KEY" \
+  -d '{"source": "bio", "category": "about", "title": "Who he is",
+       "questions": ["who is PR?"], "text": "Prasanna R is a lead backend engineer..."}'
+```
+
+### 6. Check answer quality
+
+`api/tests/eval/testset.json` holds 45 visitor questions with the entries that should
+answer them (10 are "holdout" paraphrases).
+
+```bash
+cd api && python scripts/eval.py --keyword-only                          # offline, keyword search only
+docker compose exec api python scripts/eval.py                           # full search; prints score spread for RETRIEVAL_MIN_SCORE
+docker compose exec api python scripts/eval.py --answers http://localhost:8000   # real answers, graded, scores sent to Langfuse
 ```
 
 ---
@@ -103,7 +136,10 @@ curl -X POST http://localhost:8000/ingest \
 | `EMBED_MODEL`            | fastembed model name for embeddings      |
 | `FISH_AUDIO_API_KEY`     | Fish Audio key for text-to-speech        |
 | `FISH_AUDIO_VOICE_ID`    | Fish Audio voice id                      |
+| `ADMIN_API_KEY`          | Required header (`X-Admin-Key`) for `/ingest`; empty = ingest off |
+| `RETRIEVAL_MIN_SCORE`    | Meaning-search score below which an answer counts as low confidence (default 0.55) |
 | `NEXT_PUBLIC_API_URL`    | FastAPI URL visible from the browser     |
+| `NEXT_PUBLIC_SHOW_FLIRTY_MODE` | UI build arg; `true` shows the Flirty mode button (hidden by default) |
 
 ---
 

@@ -124,6 +124,13 @@ class TracingService:
             body["statusMessage"] = error[:500]
         self._fire([self._event("generation-create", body)])
 
+    def score(self, trace_id: str, *, name: str, value: float, comment: str = "") -> None:
+        """Attach a numeric score (e.g. an eval result) to a trace."""
+        body: dict[str, Any] = {"id": str(uuid.uuid4()), "traceId": trace_id, "name": name, "value": value}
+        if comment:
+            body["comment"] = comment[:500]
+        self._fire([self._event("score-create", body)])
+
     async def flush(self) -> None:
         if self._pending:
             await asyncio.gather(*list(self._pending), return_exceptions=True)

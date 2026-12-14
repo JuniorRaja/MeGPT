@@ -40,3 +40,15 @@ desktop.ini
 qdrant_storage/
 langfuse_db_data/
 pocketbase_data/
+eval_results.json
+
+# Personal knowledge base: lives only locally and in Qdrant (the API reads Qdrant).
+api/data/*.json
+!api/data/persona.example.json
+# Eval output quotes the bot's answers.
+api/eval_*.json
+api/scripts/build_persona.py
+# Personal answers and notes for the knowledge base
+KNOWLEDGE_EXPANSION_QA.md
+NEXT_STEPS.md
+api/data/private_terms.txt

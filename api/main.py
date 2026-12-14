@@ -9,6 +9,8 @@ from slowapi.errors import RateLimitExceeded
 from config import settings
 from limiter import limiter
 from routers import audio, chat, feedback, health, ingest, sessions
+from services.embed_service import embed_service
+from services.knowledge_service import refresh_keyword_index
 from services.pocketbase_service import pocketbase_service
 from services.qdrant_service import qdrant_service
 from services.tracing_service import tracing_service
@@ -17,10 +19,15 @@ from services.tracing_service import tracing_service
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await qdrant_service.ensure_collection()
+    # Keyword search covers everything stored in Qdrant, not only persona.json.
+    await refresh_keyword_index()
+    # Load the embedding model now rather than on the first visitor's question.
+    warm_task = asyncio.create_task(embed_service.warm_up())
     # PocketBase may still be booting; create/patch collections in the background.
     schema_task = asyncio.create_task(pocketbase_service.ensure_schema_with_retry())
     yield
     schema_task.cancel()
+    warm_task.cancel()
     await tracing_service.flush()
 
 

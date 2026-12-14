@@ -65,15 +65,38 @@ export function ChatWindow({ messages, isLoading, onChipClick, onVoiceClick, onF
             }
           }
 
+          const isLast = idx === messages.length - 1;
+          const chips = isLast && !isLoading && msg.role === "assistant" ? msg.suggestions ?? [] : [];
+
           return (
             <div key={msg.id}>
               <MessageBubble message={msg} question={precedingQuestion} onFeedback={onFeedback} onRetry={onRetry} />
+              {chips.length > 0 && <FollowUpChips suggestions={chips} onPick={onChipClick} />}
               {markers}
             </div>
           );
         })}
         <div ref={bottomRef} />
       </div>
+    </div>
+  );
+}
+
+/* ── Follow-up chips ──────────────────────────────────────────────────────── */
+
+function FollowUpChips({ suggestions, onPick }: { suggestions: string[]; onPick: (text: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2 mt-1 mb-3 pl-1" aria-label="Suggested follow-up questions">
+      {suggestions.map((s) => (
+        <button
+          key={s}
+          onClick={() => onPick(s)}
+          className="px-3 py-1.5 rounded-full text-xs transition-opacity hover:opacity-80 text-left"
+          style={{ background: "var(--hover-bg)", color: "var(--text)", border: "1px solid var(--border)" }}
+        >
+          {s}
+        </button>
+      ))}
     </div>
   );
 }

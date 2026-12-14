@@ -6,12 +6,22 @@ from qdrant_client.models import (
     Distance,
     FieldCondition,
     Filter,
+    FilterSelector,
     MatchValue,
     PointStruct,
     VectorParams,
 )
 
 from config import settings
+
+
+def point_id(meta: dict[str, Any]) -> str:
+    """Stable id from source + chunk index, so re-ingesting a source overwrites
+    its chunks instead of adding duplicates. Falls back to random without a source."""
+    source = meta.get("source")
+    if not source:
+        return str(uuid.uuid4())
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"megpt:{source}:{meta.get('chunk_index', 0)}"))
 
 
 class QdrantService:
@@ -37,7 +47,7 @@ class QdrantService:
     ) -> int:
         points = [
             PointStruct(
-                id=str(uuid.uuid4()),
+                id=point_id(meta),
                 vector=vec,
                 payload={"text": text, **meta},
             )
@@ -96,6 +106,38 @@ class QdrantService:
         ]
         hits.sort(key=lambda t: t[1], reverse=True)
         return hits
+
+    async def delete_source(self, source: str) -> None:
+        """Remove every chunk of one source (used before re-ingesting it)."""
+        await self.client.delete(
+            collection_name=self.collection,
+            points_selector=FilterSelector(
+                filter=Filter(must=[FieldCondition(key="source", match=MatchValue(value=source))])
+            ),
+        )
+
+    async def all_payloads(self, page: int = 256) -> list[dict[str, Any]]:
+        """Every stored chunk's payload. Used to build the keyword index."""
+        payloads: list[dict[str, Any]] = []
+        offset = None
+        while True:
+            points, offset = await self.client.scroll(
+                collection_name=self.collection,
+                limit=page,
+                offset=offset,
+                with_payload=True,
+                with_vectors=False,
+            )
+            payloads.extend(p.payload for p in points if p.payload and p.payload.get("text"))
+            if offset is None:
+                return payloads
+
+    async def recreate_collection(self) -> None:
+        await self.client.delete_collection(self.collection)
+        await self.client.create_collection(
+            collection_name=self.collection,
+            vectors_config=VectorParams(size=self.dim, distance=Distance.COSINE),
+        )
 
     async def count(self) -> int:
         info = await self.client.get_collection(self.collection)
