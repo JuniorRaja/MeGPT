@@ -49,16 +49,24 @@ def is_low_confidence(best_semantic: float, keyword_hit: bool, min_score: float 
     return best_semantic < min_score and not keyword_hit
 
 
-async def retrieve(query: str, intent: str = "general", top_k: int | None = None) -> Retrieved:
+async def retrieve(query: str, intent: str = "general", top_k: int | None = None,
+                   alt_query: str | None = None) -> Retrieved:
+    """Hybrid search. With alt_query (the visitor's raw words when `query` is the
+    guard's rewrite), the raw words also get a keyword search, so a paraphrase
+    ("bad at" -> "not strong") can't wash out the words the visitor used. Meaning
+    search stays on `query` alone: raw follow-ups like "and before that?" are noise."""
     top_k = top_k or settings.retrieval_top_k
     vector = await embed_service.embed_query(query)
     semantic, keyword = await asyncio.gather(
         qdrant_service.search_with_scores(vector, limit=CANDIDATES),
         asyncio.to_thread(bm25_service.search, query, CANDIDATES),
     )
+    rankings = [boost_by_intent(semantic, intent), keyword]
+    if alt_query and alt_query.strip().lower() != query.strip().lower():
+        rankings.append(await asyncio.to_thread(bm25_service.search, alt_query, CANDIDATES))
     best_semantic = semantic[0][1] if semantic else 0.0
     keyword_hit = bool(keyword)
-    fused = reciprocal_rank_fusion([boost_by_intent(semantic, intent), keyword], k=60, top_n=top_k)
+    fused = reciprocal_rank_fusion(rankings, k=60, top_n=top_k)
     return Retrieved(
         chunks=fused,
         low_confidence=not fused or is_low_confidence(best_semantic, keyword_hit),

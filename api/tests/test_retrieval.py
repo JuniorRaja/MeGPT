@@ -240,6 +240,10 @@ class TestIngestAuth:
 
 # ─── Offline regression on the test set ──────────────────────────────────────
 
+needs_persona = pytest.mark.skipif(not load_persona(), reason="data/persona.json is private and not in git")
+
+
+@needs_persona
 class TestKeywordRegression:
     """Keyword search alone over persona.json. Guards against a change that
     quietly breaks retrieval. Baseline before this work: 21/35 in the top 5."""
@@ -257,7 +261,8 @@ class TestKeywordRegression:
         for t in tests:
             q = f"{t['after']} {t['q']}" if t.get("after") else t["q"]
             got = [m["source"] for _, _, m in svc.search(q, 5)]
-            out.append((t, any(s in t["expect"] for s in got)))
+            if t["expect"]:  # unanswerable questions have nothing to find
+                out.append((t, any(s in t["expect"] for s in got)))
         return out
 
     def test_testset_sources_exist(self):
@@ -277,3 +282,19 @@ class TestKeywordRegression:
         for e in load_persona():
             assert e.get("title"), e["source"]
             assert e.get("questions"), e["source"]
+
+    def test_persona_entries_are_well_formed(self):
+        entries = load_persona()
+        assert len({e["source"] for e in entries}) == len(entries), "duplicate source"
+        for e in entries:
+            assert e["category"] in {"about", "career", "tech", "learning", "projects", "personal", "contact"}, e["source"]
+            assert len(build_chunks(e["text"], e["source"], e["category"])) == 1, f"{e['source']} splits into chunks"
+
+    def test_no_private_topics_in_persona(self):
+        # Topics kept out of the public bot. The list itself is private (gitignored).
+        path = Path(__file__).resolve().parent.parent / "data" / "private_terms.txt"
+        if not path.exists():
+            pytest.skip("data/private_terms.txt is private and not in git")
+        banned = [w.strip().lower() for w in path.read_text(encoding="utf-8").splitlines() if w.strip()]
+        text = json.dumps(load_persona()).lower()
+        assert [b for b in banned if b in text] == []

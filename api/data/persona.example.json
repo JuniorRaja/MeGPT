@@ -1,0 +1,24 @@
+[
+  {
+    "source": "project_hushkey",
+    "category": "projects",
+    "title": "HushKey, PR's password manager",
+    "questions": [
+      "What is HushKey?",
+      "Did he build a password manager?",
+      "Is HushKey open source?"
+    ],
+    "text": "HushKey is PR's live, open-source zero-knowledge password manager built as a PWA. Passwords are encrypted client-side — nothing leaves the browser unencrypted. He built it because trusting a SaaS with your secrets felt like a contradiction in terms. Live at hushkeyvault.vercel.app, source at github.com/JuniorRaja/hushkey-vault-app."
+  },
+  {
+    "source": "food_interests",
+    "category": "personal",
+    "title": "PR and food",
+    "questions": [
+      "Does he cook?",
+      "What food does he like?",
+      "Is he a foodie?"
+    ],
+    "text": "PR is a serious food person — specifically South Indian home cooking, where recipes live in muscle memory rather than measurements. His game: eat a dish once and reverse-engineer it. He can identify tamarind versus kokum, curry leaf tempered in sesame versus coconut oil, stone-ground versus machine-ground batter. Useful at restaurants, dangerous at potlucks, insufferable at family dinners. He has a running log of spice blends identified and regional variants mapped. He also drinks coffee that he has researched."
+  }
+]

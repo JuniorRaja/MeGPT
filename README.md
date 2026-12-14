@@ -57,9 +57,9 @@ docker compose up -d qdrant pocketbase
 
 ```bash
 cd api
-python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+uv venv .venv --python 3.11
+source .venv/bin/activate   # Windows: .\.venv\Scripts\activate
+uv pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 
@@ -77,10 +77,18 @@ Visit http://localhost:3000
 ### 5. Load the knowledge base
 
 The knowledge lives in `api/data/persona.json`. Each entry has a `source` id, a
-`category`, a `title`, a few example `questions` a visitor might ask, and the `text`.
+`category`, a `title`, a few example `questions` a visitor might ask, and the `text`
+(one topic per entry, under 180 words). See `api/data/persona.example.json` for the format.
+
+**The real file is private and gitignored**, and so is `api/scripts/build_persona.py`,
+which writes it. The running API reads the knowledge from Qdrant, not from the file,
+so production never needs it: build it locally, then reindex against the server's Qdrant.
+`tests/test_retrieval.py` fails if a banned private topic gets into the data.
+
 Load it into Qdrant (safe to re-run: each source replaces its old chunks):
 
 ```bash
+python scripts/build_persona.py                              # private: writes data/persona.json
 docker compose exec api python scripts/reindex.py            # persona.json (+ any extra JSON files you pass)
 docker compose exec api python scripts/reindex.py --wipe     # start clean after changing the embedding model
 docker compose restart api                                   # reload keyword search

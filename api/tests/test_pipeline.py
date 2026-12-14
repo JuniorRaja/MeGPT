@@ -48,6 +48,7 @@ def _make_qdrant_hit(text: str, score: float, source: str = "bio", category: str
 
 # ─── BM25 Service ────────────────────────────────────────────────────────────
 
+@pytest.mark.skipif(bm25_service.n == 0, reason="data/persona.json is private and not in git")
 class TestBM25Service:
     def test_corpus_loads(self):
         assert bm25_service.n > 0

@@ -14,6 +14,11 @@ _ACTIVITY_TTL = 600   # 10 min
 _REPOS_TTL = 900      # 15 min
 
 
+def _hidden(repo: str) -> bool:
+    hidden = {n.strip().lower() for n in settings.github_hidden_repos.split(",") if n.strip()}
+    return repo.rsplit("/", 1)[-1].lower() in hidden
+
+
 class GithubService:
     def __init__(self) -> None:
         self._activity_cache: tuple[float, str] | None = None
@@ -51,6 +56,8 @@ class GithubService:
         for ev in events[:limit]:
             etype = ev.get("type", "")
             repo = ev.get("repo", {}).get("name", "")
+            if _hidden(repo):
+                continue
             payload = ev.get("payload", {})
             if etype == "PushEvent":
                 commits = payload.get("commits", [])
@@ -84,7 +91,7 @@ class GithubService:
                 resp = await client.get(
                     f"{_GITHUB_API}/users/{settings.github_username}/repos",
                     headers=self._headers(),
-                    params={"sort": "updated", "per_page": limit, "type": "owner"},
+                    params={"sort": "updated", "per_page": limit * 2, "type": "owner"},
                 )
                 resp.raise_for_status()
                 repos: list[dict[str, Any]] = resp.json()
@@ -93,7 +100,7 @@ class GithubService:
             return self._repos_cache[1] if self._repos_cache else ""
 
         lines: list[str] = []
-        for r in repos[:limit]:
+        for r in [r for r in repos if not _hidden(r.get("name", ""))][:limit]:
             name = r.get("name", "")
             desc = (r.get("description") or "")[:60]
             stars = r.get("stargazers_count", 0)

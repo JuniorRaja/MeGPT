@@ -50,6 +50,8 @@ class Settings(BaseSettings):
 
     github_token: str = ""
     github_username: str = "JuniorRaja"
+    # Comma-separated repo names left out of the live GitHub context.
+    github_hidden_repos: str = ""
 
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""

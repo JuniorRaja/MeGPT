@@ -9,14 +9,15 @@ logger = logging.getLogger(__name__)
 
 _DATA_PATH = Path(__file__).parent.parent / "data" / "persona.json"
 
-# Words that carry no meaning for search. Without this, "he", "his", "does"
+# Words that carry no meaning for search (his name is in every entry). Without this, "he", "his", "does"
 # dominate the score and short questions match random entries.
 _STOPWORDS = frozenset(
     """a an the is are was were be been being am of to in on for and or but with
     what whats which who whom whose how does do did done he his him her she it its
     this that these those me my i you your we our they them their can could would
     should will shall has have had there here any some from at by as into than then
-    so if about tell know like just also very much more most all""".split()
+    so if about tell know like just also very much more most all
+    prasanna rajendran pr""".split()
 )
 
 _TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9+#.]*")
