@@ -34,9 +34,11 @@ _PROVIDER_URLS = {
 # invented stories, numbers and quotes.
 _ANSWER_TEMPERATURE = 0.35
 
-# gpt-oss spends 700-1000 tokens on reasoning before the first content token,
-# so a small cap truncates or empties short JSON replies.
-_JSON_MAX_TOKENS = 1000
+# gpt-oss reasons before the first content token, and reasoning counts toward
+# max_tokens. With the default effort it can use 1000+ tokens and cut the JSON
+# reply short. Small JSON calls ask for low effort and keep a generous cap.
+_JSON_MAX_TOKENS = 2000
+_JSON_REASONING_EFFORT = "low"
 
 # Status codes worth retrying on the next provider.
 _RETRYABLE = {429, 500, 502, 503, 504}
@@ -117,6 +119,16 @@ class NoProviderError(RuntimeError):
     pass
 
 
+def _for_provider(payload: dict, provider: str) -> dict:
+    """Groq takes `reasoning_effort`; OpenRouter takes `reasoning: {effort}`."""
+    effort = payload.get("reasoning_effort")
+    if not effort or provider != "openrouter":
+        return payload
+    body = {k: v for k, v in payload.items() if k != "reasoning_effort"}
+    body["reasoning"] = {"effort": effort}
+    return body
+
+
 class LLMService:
     async def _post(self, payload: dict, timeout: float) -> tuple[httpx.Response, Provider]:
         """POST a chat completion, falling through providers on retryable errors."""
@@ -125,10 +137,11 @@ class LLMService:
             raise NoProviderError("No LLM provider configured: set GROQ_API_KEY or OPENROUTER_API_KEY")
         for i, prov in enumerate(provs):
             last = i == len(provs) - 1
+            body = _for_provider(payload, prov.name)
             try:
                 async with httpx.AsyncClient(timeout=timeout) as client:
                     resp = await client.post(
-                        f"{prov.base_url}/chat/completions", headers=prov.headers, json=payload
+                        f"{prov.base_url}/chat/completions", headers=prov.headers, json=body
                     )
             except httpx.RequestError as exc:
                 if last:
@@ -300,12 +313,14 @@ async def judge_message(
         {"role": "system", "content": _JUDGE_PROMPT},
         {"role": "user", "content": _history_block(history) + message[:500]},
     ]
+    traced = False
     try:
         payload = {
             "model": _JUDGE_MODEL,
             "messages": judge_input,
             "temperature": 0.0,
             "max_tokens": _JSON_MAX_TOKENS,
+            "reasoning_effort": _JSON_REASONING_EFFORT,
         }
         resp, prov = await llm_service._post(payload, timeout=10.0)
         data = resp.json()
@@ -313,14 +328,23 @@ async def judge_message(
         tokens_in = usage.get("prompt_tokens", 0)
         tokens_out = usage.get("completion_tokens", 0)
         cost = _compute_cost(_JUDGE_MODEL, tokens_in, tokens_out)
-        raw = data["choices"][0]["message"]["content"].strip()
+        choice = data["choices"][0]
+        raw = (choice["message"].get("content") or "").strip()
+        parse_error = None
+        try:
+            parsed = json.loads(raw)
+        except ValueError as exc:
+            parse_error = f"{exc} (finish_reason={choice.get('finish_reason')})"
+        traced = True  # one generation per judge call, even when parsing fails
         if trace_id:
             tracing_service.generation(
                 trace_id, name="judge", model=_JUDGE_MODEL, input=judge_input, output=raw,
                 start=start, end=datetime.now(timezone.utc),
                 tokens_in=tokens_in, tokens_out=tokens_out, cost_usd=cost, provider=prov.name,
+                error=parse_error,
             )
-        parsed = json.loads(raw)
+        if parse_error:
+            raise ValueError(parse_error)
         verdict = parsed.get("verdict", "pass")
         if verdict not in ("pass", "deflect", "block", "playful"):
             verdict = "pass"
@@ -334,7 +358,7 @@ async def judge_message(
         return verdict, reply, intent, rewritten_query, cost, tokens_in, tokens_out
     except Exception as exc:
         logger.warning("judge_message failed (%s), defaulting to pass", exc)
-        if trace_id:
+        if trace_id and not traced:
             tracing_service.generation(
                 trace_id, name="judge", model=_JUDGE_MODEL, input=judge_input, output=None,
                 start=start, end=datetime.now(timezone.utc), error=str(exc),
@@ -359,7 +383,10 @@ async def suggest_followups(question: str, answer: str, trace_id: str | None = N
         {"role": "user", "content": f"Visitor: {question[:400]}\nMeGPT: {answer[:1200]}"},
     ]
     try:
-        payload = {"model": _JUDGE_MODEL, "messages": msgs, "temperature": 0.7, "max_tokens": 200}
+        payload = {
+            "model": _JUDGE_MODEL, "messages": msgs, "temperature": 0.7,
+            "max_tokens": _JSON_MAX_TOKENS, "reasoning_effort": _JSON_REASONING_EFFORT,
+        }
         resp, prov = await llm_service._post(payload, timeout=8.0)
         data = resp.json()
         raw = (data["choices"][0]["message"]["content"] or "").strip()
