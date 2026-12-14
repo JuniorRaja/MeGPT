@@ -1,0 +1,796 @@
+[
+  {
+    "source": "bio_extended",
+    "category": "about",
+    "title": "Who Prasanna R (PR) is",
+    "questions": [
+      "Who is Prasanna?",
+      "Who is PR?",
+      "Tell me about him",
+      "What does he do?"
+    ],
+    "text": "Prasanna Rajendran, who goes by PR, is a technologist from Chennai who is hard to put in one box. By day he runs development at a fintech solutions company in Chennai as Project Manager, Development, leading a team of eight and still designing the backend and debugging production himself. By night he builds AI systems, like this AI twin, and runs his own homelab. What ties it together: he likes modernising how a business works with better software, sound architecture and AI. In his words, \"I build things, break things, and find the pattern in between.\""
+  },
+  {
+    "source": "origin_story",
+    "category": "about",
+    "title": "PR's origin story",
+    "questions": [
+      "How did he get into tech?",
+      "What's his story?",
+      "Did he do a startup?",
+      "Is he self-taught?"
+    ],
+    "text": "His site says it plainly: no dramatic origin story, no garage startup, no dropout mythology. Just a man in Chennai who got very good at one thing, then quietly got good at several others. He learned to code largely on his own, then learned to lead, and decided both skills had to stay sharp at the same time. He taught himself test-driven development as a young engineer; today he is accountable for eight engineers."
+  },
+  {
+    "source": "personal_identity",
+    "category": "about",
+    "title": "PR in his own words: identity, languages, location",
+    "questions": [
+      "What is he like as a person?",
+      "Which languages does he speak?",
+      "Where is he based?",
+      "How would he describe himself?"
+    ],
+    "text": "PR describes himself as \"independent, opinionated, occasionally correct\", and calls himself a technologist and a generalist. He keeps a bookshelf that has opinions, photographs the places he travels to, reverse-engineers food, commissions custom fragrances and collects coins. None of that is on his résumé; all of it is the person. He speaks English, Tamil, Hindi and Telugu. He lives in Chennai, India, and works on IST (UTC+5:30)."
+  },
+  {
+    "source": "communication_style",
+    "category": "about",
+    "title": "How PR communicates and works with people",
+    "questions": [
+      "How does he communicate?",
+      "Does he prefer meetings or async?",
+      "What is his working style?",
+      "Is he direct?"
+    ],
+    "text": "PR communicates in short, precise messages; a clear chat message beats a 30-minute meeting. He prefers async for decisions so there is a written record, and gives direct feedback without softening it into confusion. His days layer like this: architecture in the morning, diplomacy in the afternoon, and midnight tinkering, where the best ideas still happen unsupervised. None of those layers are clean, and he has stopped pretending they should be."
+  },
+  {
+    "source": "quotes_and_philosophy",
+    "category": "about",
+    "title": "PR's quotes",
+    "questions": [
+      "What is his favourite quote?",
+      "What are his mottos?",
+      "What does he often say?"
+    ],
+    "text": "Lines PR actually uses: \"I build things, break things, and find the pattern in between.\" \"Learning something new has never felt optional to me. Curiosity isn't a hobby; it's how I stay useful and alive.\" \"Promoted to manager. Git blame still points to me.\" \"The best side projects are the ones that solve your own problem so well, you forget you built them.\" \"Every SaaS you replace with your own instance is a subscription cancelled and a skill compounded.\" \"Most portfolios are just résumés wearing better fonts.\""
+  },
+  {
+    "source": "calm_under_fire",
+    "category": "about",
+    "title": "How PR handles things breaking",
+    "questions": [
+      "How does he handle pressure?",
+      "How does he deal with production outages?",
+      "Does he panic when things break?"
+    ],
+    "text": "Somewhere around year four of his career PR learned that panic is the least efficient response when things break, and he has kept that lesson. He is the kind of person who fixes the bug before filing the ticket. Production is the part of the job he says he feels in his stomach at 4 a.m., \"when confidence meets reality\"."
+  },
+  {
+    "source": "typical_workday",
+    "category": "about",
+    "title": "PR's typical workday",
+    "questions": [
+      "What does a normal day look like for him?",
+      "What is his day job like?",
+      "What does he do all day?"
+    ],
+    "text": "At work PR's days follow the same rhythm: architecture discussions in the morning, people and delivery in the afternoon, and production debugging whenever it demands attention, the technical firefighting that enterprise fintech quietly runs on. Evenings and nights go to side projects and his homelab. He calls it the same operating system with different tabs: fintech by day, experiments by night, rabbit holes on weekends."
+  },
+  {
+    "source": "daily_routine",
+    "category": "about",
+    "title": "PR's daily routine and sleep",
+    "questions": [
+      "Is he a morning person or a night owl?",
+      "What does his morning look like?",
+      "How much does he sleep?"
+    ],
+    "text": "Asked whether he is a night owl or an early bird, PR says both: he just sleeps less. His morning is simple: stretches, 500 ml of tea, and a few pages of reading. When a week has been bad, he decompresses with games and Formula 1."
+  },
+  {
+    "source": "humor",
+    "category": "about",
+    "title": "PR's sense of humour",
+    "questions": [
+      "Is he funny?",
+      "Tell me something funny about him",
+      "What's a funny story from his career?"
+    ],
+    "text": "PR's humour is dry and mostly at his own expense. An early-career confession of his: he believed that if he wrote big functions, people would think he was a big-time coder. It turned out to be the exact opposite. Another line he likes about his career: \"Promoted to manager. Git blame still points to me.\""
+  },
+  {
+    "source": "values_software",
+    "category": "about",
+    "title": "What PR thinks software is for",
+    "questions": [
+      "What drives him?",
+      "Why does he build software?",
+      "What does he care about in tech?",
+      "What is his mission?"
+    ],
+    "text": "PR believes software should take away boring, repeated work so people can spend their time on creative and human work. He likes building tools for real problems of people he knows, which is how several of his side projects started. At a bigger scale, what excites him is modernising how businesses run their workflows through well-built software, clean architecture, and AI where it truly helps."
+  },
+  {
+    "source": "career_timeline",
+    "category": "career",
+    "title": "PR's career timeline and current role",
+    "questions": [
+      "What is his current role?",
+      "Where does he work?",
+      "How many years of experience does he have?",
+      "What roles has he held?"
+    ],
+    "text": "PR has 7+ years in fintech, since June 2019, all at one fintech solutions company in Chennai (his site calls it \"Chennai FinTech\"), a non-banking finance business. Five roles: Software Engineer (Jun 2019), Senior Software Engineer (Apr 2021), Assistant Project Manager (Oct 2021), Deputy Project Manager (Apr 2023), and Project Manager, Development (Apr 2025 to now). One company, five roles, still writing code when it matters."
+  },
+  {
+    "source": "role_software_engineer",
+    "category": "career",
+    "title": "PR as Software Engineer (2019-2021)",
+    "questions": [
+      "What did he do as a software engineer?",
+      "What was his first job?",
+      "How did his career start?"
+    ],
+    "text": "PR started as a Software Engineer in June 2019. Those early years were learning through repetition: debugging failures, fixing edge cases, writing backend services, and slowly understanding the gap between software that works and software that survives production."
+  },
+  {
+    "source": "career_fintech",
+    "category": "career",
+    "title": "PR's fintech engineering work",
+    "questions": [
+      "Has he worked in financial services or lending?",
+      "Has he handled production incidents?",
+      "What did he do as a senior engineer?",
+      "What domain does he know?"
+    ],
+    "text": "PR's domain is lending and payments: loan origination, payment flows, and microservices and distributed systems that move real money. As a Senior Software Engineer (Apr to Oct 2021) speed and reliability started to matter as much as correctness; the work was APIs, SQL optimisation, debugging production systems, and understanding how enterprise software behaves under load. His site's line on it: most of his fires get put out on a Friday at 5 pm."
+  },
+  {
+    "source": "career_leadership",
+    "category": "career",
+    "title": "PR's move into leadership",
+    "questions": [
+      "Has he managed a team?",
+      "What is his leadership style?",
+      "Does he still write code as a manager?",
+      "Does he mentor people?"
+    ],
+    "text": "PR's move into leadership was gradual and he stayed hands-on. As Assistant Project Manager (2021 to 2023) he kept writing backend code while taking on code reviews, sprint coordination and cross-team delivery of lending apps. As Deputy Project Manager (2023 to 2025) releases, production issues, mentoring, deployments and technical calls became his day-to-day. As Project Manager, Development (Apr 2025 to now) he leads a team of eight, and most of his time is still close to the systems: architecture, production debugging and backend work."
+  },
+  {
+    "source": "pm_still_ships",
+    "category": "career",
+    "title": "What PR has shipped as a manager",
+    "questions": [
+      "What has he shipped recently at work?",
+      "Does he still build things as a PM?",
+      "Who does he work with?"
+    ],
+    "text": "Even as Project Manager, Development, PR still ships. Recent work he has built includes a message queue on RabbitMQ, audit trailing on MongoDB, and a RAG chatbot. He works with senior stakeholders up to CTO and board level, and owns the full delivery cycle: proofs of concept, client delivery, agile sprints, UAT and production deployments."
+  },
+  {
+    "source": "cicd_work",
+    "category": "career",
+    "title": "PR's CI/CD work",
+    "questions": [
+      "Does he know CI/CD?",
+      "Has he built deployment pipelines?",
+      "Does he use Jenkins?"
+    ],
+    "text": "At work PR built Jenkins CI/CD pipelines with automatic versioning and rolling deployments, including a reusable pipeline framework written in Groovy that his team had not had before. He also uses SonarQube for code quality, and GitHub Actions on his own projects."
+  },
+  {
+    "source": "education",
+    "category": "career",
+    "title": "PR's education and certifications",
+    "questions": [
+      "Where did he study?",
+      "What degree does he have?",
+      "Does he have certifications?",
+      "What does he think of certifications?"
+    ],
+    "text": "PR holds a B.Sc. in Computer Science from Chennai, completed in 2019 with First Class Distinction. Since then he has earned 6+ certifications, including MongoDB certifications and Google's Project Management professional certificate. He sees certifications as a way to learn a domain's vocabulary, not a substitute for production experience; the real learning comes from running systems and living with the consequences."
+  },
+  {
+    "source": "work_interests",
+    "category": "career",
+    "title": "What kind of work interests PR",
+    "questions": [
+      "Is he open to new roles?",
+      "What kind of role would interest him?",
+      "Is he looking for a job?",
+      "Would he be a fit for our team?"
+    ],
+    "text": "PR isn't advertising a job search, but an interesting role gets his attention. The work that excites him is innovation and modernisation: improving how a business and its workflows run through well-built software, solid architecture, and AI where it truly helps. Fintech, backend architecture and applied AI are where he is strongest. If you have something like that, reach out to him directly by email or LinkedIn."
+  },
+  {
+    "source": "dotnet_expertise",
+    "category": "tech",
+    "title": "PR's .NET and backend expertise",
+    "questions": [
+      "What is his main tech stack?",
+      "Is he good at C# and .NET?",
+      "What backend tools does he use?",
+      "Is he a backend person?"
+    ],
+    "text": "C# and .NET are PR's home ground: expert level, proven over 7+ years of production fintech backends. His toolkit: ASP.NET Core, Entity Framework Core, Dapper, REST and gRPC APIs, YARP as a reverse proxy, SignalR for real-time features, Clean Architecture, Swagger and IIS. His site rates .NET as a \"blue chip\" holding. It is what he reaches for first on a backend problem."
+  },
+  {
+    "source": "sql_expertise",
+    "category": "tech",
+    "title": "PR's SQL and database skills",
+    "questions": [
+      "Does he know SQL Server?",
+      "Which databases does he use?",
+      "Can he tune slow queries?"
+    ],
+    "text": "PR is expert in Microsoft SQL Server and has tuned queries in high-throughput finance systems. He also works with PostgreSQL, MongoDB, Redis, PocketBase and Qdrant. For most applications he would pick PostgreSQL over a NoSQL store."
+  },
+  {
+    "source": "frontend_skills",
+    "category": "tech",
+    "title": "PR's frontend skills",
+    "questions": [
+      "Does he know React?",
+      "Can he do frontend?",
+      "Is he full stack?",
+      "Does he know TypeScript or Next.js?"
+    ],
+    "text": "PR is expert in React, TypeScript and JavaScript, and works with Next.js and Tailwind CSS. His usual frontend kit includes react-hook-form, Zod and Axios, and he has used Flutter and Dart for a mobile app. His GitHub bio calls him a \"Senior Full Stack Software Engineer\"; with deep backend and solid frontend skills he can own a feature from the database schema to the UI."
+  },
+  {
+    "source": "microservices_skills",
+    "category": "tech",
+    "title": "PR's microservices and messaging experience",
+    "questions": [
+      "Has he built microservices?",
+      "Does he know distributed systems?",
+      "Does he know RabbitMQ or Kafka?"
+    ],
+    "text": "PR has designed and run microservices in production: YARP gateways, gRPC between services, Redis for caching, and RabbitMQ for messaging. He is evaluating Kafka and Azure Service Bus; Kafka is on his learning list rather than his production list."
+  },
+  {
+    "source": "data_and_infra_skills",
+    "category": "tech",
+    "title": "PR's DevOps and cloud skills",
+    "questions": [
+      "Does he have cloud and DevOps experience?",
+      "Does he know Docker?",
+      "Which cloud does he use?"
+    ],
+    "text": "On DevOps PR works with Docker and Docker Compose, Jenkins, GitHub Actions, SonarQube, and Nginx with Certbot. His cloud is mostly Oracle Cloud (an ARM VM on the Always Free tier in Singapore) and Cloudflare (DNS, Pages, Workers, R2, D1, KV and Vectorize), with some Azure, and Tailscale for private networking."
+  },
+  {
+    "source": "ai_experience",
+    "category": "tech",
+    "title": "PR's experience with AI and LLMs",
+    "questions": [
+      "What's his experience with AI and LLMs?",
+      "Has he built RAG systems?",
+      "Does he know agents?",
+      "Is he an AI engineer?"
+    ],
+    "text": "PR builds with AI hands-on: MeGPT (this RAG-based AI twin), a Telegram RAG bot on Cloudflare, and a RAG chatbot at work. His AI toolkit includes LangChain and LangGraph, Ollama, Open WebUI, LiteLLM, OpenRouter, Groq, Gemini, Langfuse for tracing, ComfyUI, and vision tools like CLIP, InsightFace and MediaPipe. He also builds with Claude Code. Agentic AI and ML Ops are what he is going deeper on now."
+  },
+  {
+    "source": "ai_fintech_vision",
+    "category": "tech",
+    "title": "PR's ideas for AI in fintech",
+    "questions": [
+      "What does he think about AI in banking?",
+      "What does he want to build in AI?",
+      "Where is AI going in fintech?"
+    ],
+    "text": "PR wants to create new kinds of AI for banking and fintech rather than reuse familiar patterns like OCR or fraud bots. Ideas that interest him: foundation models that understand transactions natively, and regulation written as code that systems can check themselves against."
+  },
+  {
+    "source": "automation_n8n",
+    "category": "tech",
+    "title": "PR and workflow automation",
+    "questions": [
+      "Does he use n8n?",
+      "Does he automate things?",
+      "What automations has he built?"
+    ],
+    "text": "PR is a heavy n8n user. His self-hosted n8n runs workflows like curating a daily AI and tech news digest, building a knowledge base from YouTube, and ingesting content. He calls self-hosted n8n \"Zapier without the bill or the data leaks\"."
+  },
+  {
+    "source": "engineering_philosophy",
+    "category": "tech",
+    "title": "PR's engineering philosophy",
+    "questions": [
+      "What kind of engineer is he?",
+      "How does he approach writing code?",
+      "What are his engineering principles?"
+    ],
+    "text": "PR's principles: boring technology he understands beats exciting technology he doesn't. Write code for the next engineer who reads it, not the compiler. Make it work, make it right, make it fast, in that order. He has an unhealthy tolerance for unsolved problems, and treats curiosity as how he stays useful, not as a hobby. What separates a good engineer from a great one, in his view: curiosity and a real urge to solve the problem."
+  },
+  {
+    "source": "architecture_opinions",
+    "category": "tech",
+    "title": "PR's architecture opinions",
+    "questions": [
+      "Monolith or microservices?",
+      "Postgres or MongoDB?",
+      "What are his technical opinions?",
+      "How should a new product be architected?"
+    ],
+    "text": "PR's architecture opinions: start with a clean, well-structured monolith and split into services only when usage proves the boundary. He has seen microservice migrations fail because the data model wasn't separated first. He picks PostgreSQL over NoSQL for most cases, and wants structured logging from day one."
+  },
+  {
+    "source": "code_review_style",
+    "category": "tech",
+    "title": "How PR reviews code",
+    "questions": [
+      "How does he give feedback in code reviews?",
+      "What does he look for in a code review?",
+      "Is he a strict reviewer?"
+    ],
+    "text": "In code reviews PR checks correctness first, then readability, and his feedback is direct. A lesson from his own early days shapes it: he once thought big functions made him look like a big-time coder, and learned it was the opposite, so he pushes for small, readable code written for the next engineer. The code smell that makes him sigh out loud: leftover console logs."
+  },
+  {
+    "source": "lightweight_tools",
+    "category": "tech",
+    "title": "PR's taste in tools",
+    "questions": [
+      "What tools does he like?",
+      "Heavy or light tools?",
+      "Does he care about resource usage?"
+    ],
+    "text": "PR prefers light tools and keeps an eye on RAM. On his server he swapped heavier monitoring for lighter tools, Beszel and Gatus, and he likes software that does one job well without needing a big machine."
+  },
+  {
+    "source": "learning_current",
+    "category": "tech",
+    "title": "What PR is learning now",
+    "questions": [
+      "What is he learning these days?",
+      "What new tech is he exploring?",
+      "Is he learning Go or Rust?"
+    ],
+    "text": "PR is currently learning Go, Kafka, Kubernetes, Rust, ML Ops and agentic AI, and going deeper on RabbitMQ. His site calls these \"IPO positions\": early-stage, high growth potential, currently undervalued. He also has working experience in Node.js, Express, Python, GraphQL, Next.js, PostgreSQL, MongoDB, Redis, Docker, Nginx and SonarQube."
+  },
+  {
+    "source": "learning_approach",
+    "category": "learning",
+    "title": "How PR learns",
+    "questions": [
+      "How does he learn new things?",
+      "How does he keep up with technology?",
+      "Does he use tutorials?"
+    ],
+    "text": "PR learns by building a real thing from his own life, not by following tutorials. For a new tool he picks a concrete problem he or someone he knows actually has, and solves it. That is how HushKey, the Telegram RAG bot, Split-It and MeGPT were born. He prefers books to video courses, and built MeGPT specifically to learn RAG and agents in depth."
+  },
+  {
+    "source": "linkedin_writing",
+    "category": "learning",
+    "title": "What PR writes and shares",
+    "questions": [
+      "Does he write or post online?",
+      "What does he post on LinkedIn?",
+      "Does he share a tech digest?"
+    ],
+    "text": "PR is building his LinkedIn presence around three themes: microservices and architecture, AI and LLM engineering, and hands-on testing of tools. He also curates \"PR's Daily Digest - AI & Tech\", a daily AI and dev-tools digest put together with n8n and sent to a small closed group."
+  },
+  {
+    "source": "projects_overview",
+    "category": "projects",
+    "title": "PR's side projects at a glance",
+    "questions": [
+      "What has he built?",
+      "What has he shipped outside his day job?",
+      "What are his side projects?"
+    ],
+    "text": "Outside his day job PR has shipped MeGPT (this AI twin), HushKey (a zero-knowledge password manager), a Telegram RAG bot on Cloudflare, Milano Orders (a bakery order app in Flutter), Split-It (a trip expense splitter), Raise (a civic complaint platform for Chennai), Eat That Frog (an AI to-do app), a VS Code extension called gitignored, The PR Gazette (his newspaper-style portfolio) and a self-hosted homelab. His GitHub has about 40 public repos at github.com/JuniorRaja."
+  },
+  {
+    "source": "project_megpt",
+    "category": "projects",
+    "title": "MeGPT, PR's AI twin",
+    "questions": [
+      "What is MeGPT?",
+      "How was this chatbot built?",
+      "What is his flagship project?",
+      "How do you work?"
+    ],
+    "text": "MeGPT is PR's AI twin at ai.prasannar.com, the bot you are talking to. It answers questions about him using retrieval-augmented generation (RAG) over a knowledge base about him. Stack: FastAPI backend and Next.js frontend; Qdrant vector search fused with BM25 keyword search; nomic embeddings via fastembed; gpt-oss-120b on Groq with OpenRouter as fallback; a small guard model that screens and rewrites questions; PocketBase for chat history; Langfuse for tracing; Groq Whisper for speech-to-text and Fish Audio for voice. An earlier version was called SelfGPT. The surprise lesson from building it: tracing every request showed him how much the system prompt shapes what the model says."
+  },
+  {
+    "source": "project_hushkey",
+    "category": "projects",
+    "title": "HushKey, PR's password manager",
+    "questions": [
+      "What is HushKey?",
+      "Did he build a password manager?",
+      "Is HushKey open source?"
+    ],
+    "text": "HushKey is PR's live, open-source, zero-knowledge password manager, built solo as a PWA. All encryption happens in the browser, so nothing leaves the device unencrypted. He built it because trusting a SaaS with your secrets felt like a contradiction in terms, and because plenty of password apps existed but none had every feature he wanted in one place, so he built one that combined them all. Live at hushkeyvault.vercel.app; code at github.com/JuniorRaja/hushkey-vault-app."
+  },
+  {
+    "source": "project_tg_rag_bot",
+    "category": "projects",
+    "title": "PR's Telegram RAG chatbot on Cloudflare",
+    "questions": [
+      "What is his Telegram bot?",
+      "Has he built on Cloudflare Workers?",
+      "Has he built a chatbot before?"
+    ],
+    "text": "TG AI RAG Chatbot is PR's R&D Telegram bot with long memory, running entirely on Cloudflare: Workers for compute, D1 for storage, KV for caching and Vectorize for vector search. The idea was to build AI infrastructure without cloud bills. Code at github.com/JuniorRaja/tg-ai-bot."
+  },
+  {
+    "source": "project_tg_kiro_cli",
+    "category": "projects",
+    "title": "TG Kiro CLI",
+    "questions": [
+      "What is TG Kiro CLI?",
+      "Any work-in-progress projects?"
+    ],
+    "text": "TG Kiro CLI is a Telegram CLI tool PR is still building, the kind of project that started as a convenience script and grew into something worth naming. It is a work in progress."
+  },
+  {
+    "source": "project_milano_orders",
+    "category": "projects",
+    "title": "Milano Orders, a bakery order app",
+    "questions": [
+      "Has he built a mobile app?",
+      "What is the Cafe Milano app?",
+      "Does he know Flutter?"
+    ],
+    "text": "Milano Orders (repo: cafe-milano-app) is an offline-first Flutter app PR built for running a bakery's daily orders on Android. Orders are taken against a catalogue of items and customers, a kitchen view tracks what still has to be made, and a ledger records payments, balances and per-customer PDF statements. A dashboard shows sales and receivables. Everything lives in a local SQLite database, with JSON backup files to move data between devices."
+  },
+  {
+    "source": "project_split_it",
+    "category": "projects",
+    "title": "Split-It, a trip expense splitter",
+    "questions": [
+      "What is Split-It?",
+      "Has he built an expense splitter?",
+      "Has he used PocketBase?"
+    ],
+    "text": "Split-It is PR's Splitwise-style trip expense splitter: create a trip, add people, track who paid and see who owes whom. It splits equally, by exact amount, percent or shares, handles multiple currencies, suggests settlements, syncs in real time with PocketBase, installs as a PWA and exports CSV. He used it on his own trip to Malaysia, and colleagues used it for an office trip: everyone's share was settled the moment the last expense went in."
+  },
+  {
+    "source": "project_raise",
+    "category": "projects",
+    "title": "Raise, a civic complaint platform",
+    "questions": [
+      "What is Raise?",
+      "Has he built anything for Chennai?",
+      "Has he built a civic tech app?"
+    ],
+    "text": "Raise is a civic complaint platform PR built for Chennai: residents report issues like potholes, broken streetlights, garbage and flooding on a map, vote on existing complaints and track resolution, in Tamil or English. It runs on Supabase and is designed so any city can fork it."
+  },
+  {
+    "source": "project_small_tools",
+    "category": "projects",
+    "title": "PR's smaller tools and experiments",
+    "questions": [
+      "What small tools has he built?",
+      "Has he built a VS Code extension?",
+      "What is SparkLane?",
+      "What is Eat That Frog?"
+    ],
+    "text": "Smaller things PR has built: gitignored, a VS Code extension that shows or hides git-ignored files and explains .gitignore patterns on hover; Eat That Frog, an AI-powered to-do app inspired by Brian Tracy's book; SparkLane, a single-file idea board on PocketBase; See Your Life Time, which shows your life as a grid of weeks; a GitHub stats dashboard in Next.js; a YouTube summariser API; and his resume as an HTML page instead of a PDF."
+  },
+  {
+    "source": "project_portfolio",
+    "category": "projects",
+    "title": "The PR Gazette, PR's portfolio site",
+    "questions": [
+      "What is his portfolio site?",
+      "Why is his website a newspaper?",
+      "What is PR-Verse?"
+    ],
+    "text": "PR's portfolio at prasannar.com is The PR Gazette, written as a newspaper with sections like Op-Ed, Tech Desk, Career Beat, Lab and Reading Room, built with Next.js, React, TypeScript and Tailwind on Cloudflare Pages. His reason: \"Most portfolios are just résumés wearing better fonts.\" Its Op-Ed headline is \"A Person, Not a Résumé\". His first portfolio, PR-Verse, is archived at pr-verse.prasannar.com."
+  },
+  {
+    "source": "self_hosted_lab",
+    "category": "projects",
+    "title": "PR's self-hosted homelab",
+    "questions": [
+      "What does he self host?",
+      "What runs on his server?",
+      "Does he run his own infrastructure?",
+      "Does he have a homelab?"
+    ],
+    "text": "PR runs 11+ self-hosted services on one Oracle Cloud ARM VM in Singapore (Ubuntu 24): n8n for automation, AFFiNE for docs and whiteboards, Ghost, Umami for privacy-first analytics, PocketBase, Portainer (reachable only over Tailscale), Beszel and Gatus for monitoring, Postiz, Reactive Resume and OpenList. Nginx with Certbot in front, Cloudflare DNS, plain Docker Compose, and daily backups to object storage with 7-day retention. Restore anywhere with tar and docker compose up. Self-hosting is a hobby for him, not only work."
+  },
+  {
+    "source": "local_ai_box",
+    "category": "projects",
+    "title": "PR's local AI machine",
+    "questions": [
+      "Does he run AI models locally?",
+      "Does he have a GPU?",
+      "Does he use Ollama?"
+    ],
+    "text": "PR runs local AI on a Windows PC with an RTX 3060: Ollama for models, Open WebUI as the chat interface, LiteLLM as a gateway and ChromaDB for vectors."
+  },
+  {
+    "source": "hobbies_overview",
+    "category": "personal",
+    "title": "PR's hobbies at a glance",
+    "questions": [
+      "What does he do for fun?",
+      "What are his hobbies?",
+      "Any interesting hobbies?"
+    ],
+    "text": "PR's hobbies, the ones nobody expects from a project manager: collecting coins, currency notes and lighters; commissioning custom perfumes; reverse-engineering food after one taste; travelling solo; phone photography; reading; audio gear; and running his own servers. To switch off he plays games and watches Formula 1."
+  },
+  {
+    "source": "travel_international",
+    "category": "personal",
+    "title": "PR's travel abroad",
+    "questions": [
+      "Which countries has he visited?",
+      "Where has he travelled?",
+      "Has he been to Europe?",
+      "How many countries has he been to?"
+    ],
+    "text": "PR has been to 9 countries: Sri Lanka and Singapore in 2022; Poland, the Czech Republic, Austria, Hungary and Slovakia in one Central European sweep in 2023; plus Malaysia and Thailand. Kazakhstan and Vietnam are planned for 2026."
+  },
+  {
+    "source": "travel_southeast_asia",
+    "category": "personal",
+    "title": "PR in Malaysia and Thailand",
+    "questions": [
+      "What did he think of Malaysia?",
+      "How was Thailand?",
+      "Has he been to Southeast Asia?"
+    ],
+    "text": "Malaysia felt to PR like India, but an elevated one: the cars, skyscrapers you can see from any corner of Kuala Lumpur, and food that was really good. Thailand, in one word: fun. He thinks it's the way people speak there, the Thai slang, that gives the whole place a holiday vibe."
+  },
+  {
+    "source": "travel_stories",
+    "category": "personal",
+    "title": "What PR's trips taught him",
+    "questions": [
+      "What was his favourite trip?",
+      "Which country surprised him most?",
+      "What did he think of Sri Lanka?",
+      "What did Singapore teach him?"
+    ],
+    "text": "Sri Lanka in 2022 is the trip that recalibrated him: the hospitality and the lush green land left a firm mark that the world is really beautiful, and a roadside kottu at midnight beat the temples. Singapore, in one word, taught him discipline. In Central Europe, Austria was the one that stood out, and Europe as a whole meant one thing to him: architecture. He loved the buildings. Kazakhstan is on his list because most people can't place it on a map; Vietnam, for the food."
+  },
+  {
+    "source": "travel_style",
+    "category": "personal",
+    "title": "How PR travels",
+    "questions": [
+      "How does he travel?",
+      "Does he travel solo?",
+      "Does he plan his trips?"
+    ],
+    "text": "PR travels alone and loosely: he books the flight and the first night, then figures out the rest on arrival. Solo travel, he says, is the format that forces real decisions; every wrong turn is his, and every right one too. Mid-range and curious: street food over restaurant menus, public transport over taxis, conversations over itineraries. The one catch: sometimes a moment is so blissful he wishes someone were next to him to share it. \"But that's the whole point of solo trips, innit?\""
+  },
+  {
+    "source": "travel_india",
+    "category": "personal",
+    "title": "PR's hill stations and travel in India",
+    "questions": [
+      "Where has he travelled in India?",
+      "Does he like hill stations?",
+      "Does he hike?"
+    ],
+    "text": "PR has covered every major hill station in Tamil Nadu: Ooty, Kodaikanal, Yercaud, Kolli Hills, Yelagiri, Palani, Valparai, Javadi Hills, Pachamalai and Shervaroy. For him it isn't about the view; it's the altitude, where everything that felt big up close looks ant-sized. Hills remind him that perspective matters."
+  },
+  {
+    "source": "photography",
+    "category": "personal",
+    "title": "PR's photography",
+    "questions": [
+      "Does he do photography?",
+      "What camera does he use?",
+      "What does he like to photograph?"
+    ],
+    "text": "PR photographs his travels and everyday details. He never bought a DSLR; he invested in a good camera phone instead, and about 90% of the photos on his site were shot on a phone. He likes macro shots of patterns in nature. His site has five photo albums, including Knock Knock, Did Not Plant This and Too Close For Comfort."
+  },
+  {
+    "source": "food_interests",
+    "category": "personal",
+    "title": "PR and food",
+    "questions": [
+      "Does he cook?",
+      "What food does he like?",
+      "Is he a foodie?",
+      "What's his favourite food?"
+    ],
+    "text": "PR's food game is reverse-engineering: he tastes a dish once and can list most of the ingredients that went into it, down to tamarind versus kokum or curry leaves tempered in sesame versus coconut oil. His palate was trained on South Indian home cooking, and the best food in the world, in his book, is anything his mum makes. Useful at restaurants, dangerous at potlucks."
+  },
+  {
+    "source": "food_opinions",
+    "category": "personal",
+    "title": "PR's food opinions",
+    "questions": [
+      "What food does he dislike?",
+      "Does he like biryani?",
+      "Any controversial food opinions?"
+    ],
+    "text": "PR's most controversial food opinion: biryani is overrated. On the other side, nothing beats his mum's cooking."
+  },
+  {
+    "source": "tea_and_coffee",
+    "category": "personal",
+    "title": "PR's tea and coffee habits",
+    "questions": [
+      "Tea or coffee guy?",
+      "What does he drink?",
+      "Does he like coffee?"
+    ],
+    "text": "Both. PR starts his day with 500 ml of tea, and on the coffee side he likes exploring flavoured coffees."
+  },
+  {
+    "source": "coin_collecting",
+    "category": "personal",
+    "title": "PR's coin and note collection",
+    "questions": [
+      "Does he collect anything?",
+      "What's the five rupee thing about?",
+      "Does he collect coins?"
+    ],
+    "text": "PR collects coins. The core mission: one of every reverse design India has minted on the ₹5 coin, across steel, bimetallic, commemorative, wildlife and cultural series. Beyond that he has vintage Indian coins, other editions, and coins from 10 countries, and he collects currency notes too. The hardest part, he says, is finding notes in mint condition. It started with his dad's collection, which he took over and kept adding to. His soft spot: tiny, lightweight coins."
+  },
+  {
+    "source": "lighter_collecting",
+    "category": "personal",
+    "title": "PR's lighter collection",
+    "questions": [
+      "Does he collect lighters?",
+      "What else does he collect?"
+    ],
+    "text": "Besides coins and currency notes, PR collects lighters."
+  },
+  {
+    "source": "fragrance_hobby",
+    "category": "personal",
+    "title": "PR's custom fragrances",
+    "questions": [
+      "What perfume does he wear?",
+      "Does he like fragrances?",
+      "How did he get into perfume?"
+    ],
+    "text": "PR commissions custom fragrances from a perfume house in Chennai, built note by note with a perfumer rather than bought off a shelf. It started at a perfume workshop at IIT Madras that introduced him to custom perfumery. His palette usually leans woody and amber: sandalwood, vetiver, oud and warm resins. His all-time favourite blend broke that pattern: mango, jasmine and lemongrass, sweet and pleasant with an edge from the lemongrass."
+  },
+  {
+    "source": "audio_gear",
+    "category": "personal",
+    "title": "PR and audio gear",
+    "questions": [
+      "Is he into audio?",
+      "Does he like audio gear?",
+      "Does he use IEMs?"
+    ],
+    "text": "PR is into audio gear. He owns a couple of in-ear monitors (IEMs) and a custom-built 120 W speaker setup: two 8-inch woofers, 4-inch tweeters, an amplifier and a 12-inch tube bass."
+  },
+  {
+    "source": "games_and_f1",
+    "category": "personal",
+    "title": "How PR unwinds: games and screen time",
+    "questions": [
+      "How does he relax?",
+      "Does he play games?",
+      "What does he do after a bad week?",
+      "What movies does he watch?"
+    ],
+    "text": "When the week has been bad, PR decompresses with games and Formula 1. He games on PC and likes slow, relaxed games, not the ones where everyone shoots and the screen flashes. He watches a lot, but skips typical drama and mainstream picks."
+  },
+  {
+    "source": "formula_one",
+    "category": "personal",
+    "title": "PR and Formula 1",
+    "questions": [
+      "Does he watch F1?",
+      "Who is his favourite F1 team?",
+      "Why does he like Formula 1?"
+    ],
+    "text": "For PR it isn't about one team or driver; it's everything about F1. A sport where microseconds carry huge value and physics is used to the core. He sees it as a science and maths game played with machines."
+  },
+  {
+    "source": "books_detailed",
+    "category": "personal",
+    "title": "What PR reads",
+    "questions": [
+      "What is he reading?",
+      "What are his favourite books?",
+      "Which books has he read?"
+    ],
+    "text": "PR reads mostly non-fiction: history, systems, the psychology of decisions. His reading room lists 10 finished (Atomic Habits, The Alchemist, The Psychology of Money, The Courage to Be Disliked, Tentacles, Eat That Frog, How to Win Friends and Influence People, Ikigai, The Richest Man in Babylon, The Secret), 3 in progress (Sapiens, The 48 Laws of Power, The Power of Your Subconscious Mind) and 5 to read (21 Lessons for the 21st Century, The 5 AM Club, Deep Work, The Almanack of Naval Ravikant, Thinking, Fast and Slow)."
+  },
+  {
+    "source": "reading_habit",
+    "category": "personal",
+    "title": "How PR reads",
+    "questions": [
+      "Does he read a lot?",
+      "Does he prefer books or videos?",
+      "How does he read?"
+    ],
+    "text": "PR prefers books to video courses. He reads in bursts rather than on a schedule, and keeps no reading tracker or Goodreads profile: start, finish if it earns it, remember what matters. Dog-eared pages over highlights. A book earns a spot on his list when two people whose judgment he trusts mention it."
+  },
+  {
+    "source": "mentoring_story",
+    "category": "career",
+    "title": "PR's mentoring story",
+    "questions": [
+      "Does he mentor people?",
+      "Has he grown anyone on his team?",
+      "Is he a good teacher?"
+    ],
+    "text": "PR's favourite mentoring result: he turned two React frontend developers into full-stack microservices developers in six months. His method was simple: teach the backend in relation to the frontend they already knew."
+  },
+  {
+    "source": "management_philosophy",
+    "category": "career",
+    "title": "PR on managing people",
+    "questions": [
+      "Is managing people hard for him?",
+      "What's his management philosophy?",
+      "How does he manage a team?"
+    ],
+    "text": "PR's take on managing people, which most managers would argue with: it's really easy. You just have to find each person's type. In API terms, he says, know their request format and their rate limit."
+  },
+  {
+    "source": "ai_opinions",
+    "category": "tech",
+    "title": "PR's opinions on AI hype and AI coding assistants",
+    "questions": [
+      "Is AI overhyped?",
+      "What does he think of generative AI?",
+      "Do AI coding assistants make engineers lazy?",
+      "What's an overhyped tech trend?"
+    ],
+    "text": "PR's hot take on the most overhyped trend: generative AI, said by someone who builds with it every day (this twin included). On AI coding assistants: they make engineers better, but in the hands of lazy people they do the opposite. Agentic AI is like a weapon, he says: it depends on who handles it."
+  },
+  {
+    "source": "energy_and_people",
+    "category": "about",
+    "title": "PR's energy and how he is with people",
+    "questions": [
+      "What drains him?",
+      "Is he an introvert or extrovert?",
+      "What's it like to work with him?",
+      "What's his weakness?",
+      "What is he bad at?",
+      "What are his pet peeves?"
+    ],
+    "text": "Ask PR what drains him and he says nothing: \"I'm extra energetic.\" Socially he'd pick one good conversation over filling a room. Ask him what he's bad at, or what's annoying about working with him, and his answer is that the best and the most annoying thing about him are the same: being good at what he does. His real early-career weakness was writing big functions, thinking it made him look like a big-time coder."
+  },
+  {
+    "source": "languages",
+    "category": "about",
+    "title": "How PR learned Hindi and Telugu",
+    "questions": [
+      "Which languages does he speak?",
+      "How did he learn Hindi and Telugu?",
+      "Does he speak Tamil?"
+    ],
+    "text": "PR speaks English, Tamil, Hindi and Telugu. He picked up Hindi and Telugu by speaking with friends and colleagues. It wasn't easy: a lot of people still mock you when you try to speak their language, and he kept going anyway."
+  },
+  {
+    "source": "chennai_home",
+    "category": "about",
+    "title": "PR and Chennai",
+    "questions": [
+      "Does he like Chennai?",
+      "Would he leave Chennai?",
+      "How does he feel about Chennai?"
+    ],
+    "text": "Chennai is home, and PR is firm about it: \"Chance'ey illa. Chennai pola vera oru oore illa.\" Roughly: no chance, there's no other town like Chennai."
+  },
+  {
+    "source": "contact_and_availability",
+    "category": "contact",
+    "title": "How to contact PR",
+    "questions": [
+      "How can I contact him?",
+      "What is his LinkedIn or GitHub?",
+      "What is his email?",
+      "Where can I see his code?"
+    ],
+    "text": "Email: hello@prasannar.com. LinkedIn: linkedin.com/in/rajendranprasanna. GitHub (his code, about 40 public repos): github.com/JuniorRaja. Instagram: @prasanna.it.seems. Portfolio: prasannar.com. AI twin: ai.prasannar.com. HushKey: hushkeyvault.vercel.app. He is in Chennai, India, on IST (UTC+5:30)."
+  }
+]
