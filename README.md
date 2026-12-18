@@ -41,7 +41,7 @@ MeGPT is a RAG-based chatbot that:
 ### 1. Clone and configure
 
 ```bash
-git clone https://github.com/JuniorRaja/MeGPT
+git clone https://github.com/PRasync/MeGPT
 cd MeGPT
 cp .env.example .env
 # Edit .env — fill in GROQ_API_KEY at minimum

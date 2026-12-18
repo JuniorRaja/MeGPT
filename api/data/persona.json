@@ -385,7 +385,7 @@
       "What has he shipped outside his day job?",
       "What are his side projects?"
     ],
-    "text": "Outside his day job PR has shipped MeGPT (this AI twin), HushKey (a zero-knowledge password manager), a Telegram RAG bot on Cloudflare, Milano Orders (a bakery order app in Flutter), Split-It (a trip expense splitter), Raise (a civic complaint platform for Chennai), Eat That Frog (an AI to-do app), a VS Code extension called gitignored, The PR Gazette (his newspaper-style portfolio) and a self-hosted homelab. His GitHub has about 40 public repos at github.com/JuniorRaja."
+    "text": "Outside his day job PR has shipped MeGPT (this AI twin), HushKey (a zero-knowledge password manager), a Telegram RAG bot on Cloudflare, Milano Orders (a bakery order app in Flutter), Split-It (a trip expense splitter), Raise (a civic complaint platform for Chennai), Eat That Frog (an AI to-do app), a VS Code extension called gitignored, The PR Gazette (his newspaper-style portfolio) and a self-hosted homelab. His GitHub has about 40 public repos at github.com/PRasync."
   },
   {
     "source": "project_megpt",
@@ -408,7 +408,7 @@
       "Did he build a password manager?",
       "Is HushKey open source?"
     ],
-    "text": "HushKey is PR's live, open-source, zero-knowledge password manager, built solo as a PWA. All encryption happens in the browser, so nothing leaves the device unencrypted. He built it because trusting a SaaS with your secrets felt like a contradiction in terms, and because plenty of password apps existed but none had every feature he wanted in one place, so he built one that combined them all. Live at hushkeyvault.vercel.app; code at github.com/JuniorRaja/hushkey-vault-app."
+    "text": "HushKey is PR's live, open-source, zero-knowledge password manager, built solo as a PWA. All encryption happens in the browser, so nothing leaves the device unencrypted. He built it because trusting a SaaS with your secrets felt like a contradiction in terms, and because plenty of password apps existed but none had every feature he wanted in one place, so he built one that combined them all. Live at hushkeyvault.vercel.app; code at github.com/PRasync/hushkey-vault-app."
   },
   {
     "source": "project_tg_rag_bot",
@@ -419,7 +419,7 @@
       "Has he built on Cloudflare Workers?",
       "Has he built a chatbot before?"
     ],
-    "text": "TG AI RAG Chatbot is PR's R&D Telegram bot with long memory, running entirely on Cloudflare: Workers for compute, D1 for storage, KV for caching and Vectorize for vector search. The idea was to build AI infrastructure without cloud bills. Code at github.com/JuniorRaja/tg-ai-bot."
+    "text": "TG AI RAG Chatbot is PR's R&D Telegram bot with long memory, running entirely on Cloudflare: Workers for compute, D1 for storage, KV for caching and Vectorize for vector search. The idea was to build AI infrastructure without cloud bills. Code at github.com/PRasync/tg-ai-bot."
   },
   {
     "source": "project_tg_kiro_cli",
@@ -791,6 +791,6 @@
       "What is his email?",
       "Where can I see his code?"
     ],
-    "text": "Email: hello@prasannar.com. LinkedIn: linkedin.com/in/rajendranprasanna. GitHub (his code, about 40 public repos): github.com/JuniorRaja. Instagram: @prasanna.it.seems. Portfolio: prasannar.com. AI twin: ai.prasannar.com. HushKey: hushkeyvault.vercel.app. He is in Chennai, India, on IST (UTC+5:30)."
+    "text": "Email: hello@prasannar.com. LinkedIn: linkedin.com/in/rajendranprasanna. GitHub (his code, about 40 public repos): github.com/PRasync. Instagram: @prasanna.it.seems. Portfolio: prasannar.com. AI twin: ai.prasannar.com. HushKey: hushkeyvault.vercel.app. He is in Chennai, India, on IST (UTC+5:30)."
   }
 ]

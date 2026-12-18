@@ -8,7 +8,7 @@
       "Did he build a password manager?",
       "Is HushKey open source?"
     ],
-    "text": "HushKey is PR's live, open-source zero-knowledge password manager built as a PWA. Passwords are encrypted client-side — nothing leaves the browser unencrypted. He built it because trusting a SaaS with your secrets felt like a contradiction in terms. Live at hushkeyvault.vercel.app, source at github.com/JuniorRaja/hushkey-vault-app."
+    "text": "HushKey is PR's live, open-source zero-knowledge password manager built as a PWA. Passwords are encrypted client-side — nothing leaves the browser unencrypted. He built it because trusting a SaaS with your secrets felt like a contradiction in terms. Live at hushkeyvault.vercel.app, source at github.com/PRasync/hushkey-vault-app."
   },
   {
     "source": "food_interests",
