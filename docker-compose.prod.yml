@@ -12,7 +12,7 @@ services:
     restart: unless-stopped
 
   api:
-    image: ghcr.io/juniorraja/megpt-api:latest
+    image: ghcr.io/prasync/megpt-api:latest
     container_name: megpt_api
     ports:
       - "127.0.0.1:8000:8000"
@@ -28,7 +28,7 @@ services:
     restart: unless-stopped
 
   ui:
-    image: ghcr.io/juniorraja/megpt-ui:latest
+    image: ghcr.io/prasync/megpt-ui:latest
     container_name: megpt_ui
     ports:
       - "127.0.0.1:3000:3000"

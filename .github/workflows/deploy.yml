@@ -6,7 +6,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  REPO: juniorraja
+  REPO: prasync
 
 jobs:
   build-push:
